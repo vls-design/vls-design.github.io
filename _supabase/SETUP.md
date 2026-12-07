@@ -78,3 +78,29 @@ e03-aigc·e04-ceramic와 같은 틀로, 등록 정보를 DB에서 불러와 보�
 - 이미지는 표시되지 않습니다.
 
 > 이미 `schema.sql`을 실행했다면, 바뀐 `schema.sql` 전체를 다시 실행하세요. 6번 블록(공개 조회)이 추가되었고, 다시 실행해도 안전합니다.
+
+## 6. 일반 회원가입·로그인 (signup.html / login.html)
+
+Supabase Auth(이메일+비밀번호)를 사용합니다. 별도 테이블이나 SQL은 필요 없습니다.
+
+| 항목 | 저장 위치 |
+|---|---|
+| 이메일·비밀번호 | Supabase Auth (비밀번호는 암호화 저장) |
+| 이름·회원 유형·소속·휴대전화·마케팅 동의 | 사용자 `user_metadata` |
+| 회원 목록 | 대시보드 **Authentication → Users** |
+
+### 대시보드 설정 (직접 진행)
+
+1. **Authentication → URL Configuration**
+   - Site URL: `https://vls-design.github.io`
+   - Redirect URLs에 추가: `https://vls-design.github.io/**` (로컬 시험용이면 `http://localhost:8101/**`도)
+2. **Authentication → Sign In / Providers → Email**: 켜져 있는지 확인합니다.
+   - "Confirm email"이 켜져 있으면 가입 후 인증 메일의 링크를 눌러야 로그인됩니다(권장).
+3. 기본 메일 발송은 시간당 몇 통으로 제한됩니다. 실제 운영 전에는 **Authentication → Emails → SMTP Settings**에 학교·기관 메일 서버를 연결하고, 메일 문구를 한국어로 바꾸세요.
+
+### 동작
+
+- 가입 → 인증 메일 → `login.html?confirmed=1` 로 돌아와 로그인
+- 비밀번호 찾기 → 재설정 메일 → `login.html?reset=1` 에서 새 비밀번호 설정
+- 로그인하면 모든 페이지 헤더가 "이름님 · 로그아웃"으로 바뀝니다 (`js/vls-auth.js`).
+- 약관 "보기" 링크는 아직 빈 링크입니다. 약관·개인정보 처리방침 문서가 준비되면 연결하세요.

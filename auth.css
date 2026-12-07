@@ -1,0 +1,94 @@
+/* VLS · 회원가입 / 로그인 공통 스타일 (vls.css 다음에 불러옵니다) */
+:root{--err:#d64b5a;--ok:#1f8a78;--ok-bg:#e6f4f1}
+
+.auth{display:grid;grid-template-columns:1fr 460px;gap:56px;align-items:start;padding:56px 0 96px}
+.auth-side{padding-top:12px}
+.auth-side h1{font-size:40px}
+.auth-side .lead{max-width:440px}
+.perks{display:grid;gap:10px;margin-top:8px;max-width:440px}
+.perks li{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.perks i{flex:none;width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px}
+.perks b{display:block;font-size:14px}
+.perks span{font-size:12.5px;color:var(--ink-2)}
+.side-note{margin-top:22px;font-size:12.5px;color:var(--muted)}
+.side-note a{color:var(--accent);font-weight:600}
+
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 18px 40px -24px rgba(20,26,46,.22)}
+.auth-card .panel-top{margin-bottom:18px}
+.auth-card h2{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}
+.auth-card .sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+
+.f{margin-bottom:16px}
+.f label,.f .lbl{display:flex;align-items:baseline;gap:4px;font-size:13px;font-weight:700;margin-bottom:7px}
+.f label small,.f .lbl small{margin-left:auto;font-weight:500;color:var(--muted)}
+.f .req{color:var(--accent)}
+.f input[type=text],.f input[type=email],.f input[type=password],.f input[type=tel]{width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;outline:none;transition:.15s}
+.f input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.f input::placeholder{color:#b3b7c4}
+.f .hint{font-size:12px;color:var(--muted);margin-top:6px}
+.f .errmsg{display:none;font-size:12px;color:var(--err);margin-top:6px}
+.f.invalid input{border-color:var(--err);box-shadow:0 0 0 3px #fbe9eb}
+.f.invalid .errmsg{display:block}
+.f.invalid .hint{display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.pw{position:relative}
+.pw input{padding-right:56px!important}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;border-radius:6px}
+.pw button:hover{color:var(--ink);background:var(--chip)}
+.meter{height:4px;margin-top:8px}
+.meter i{width:0;transition:width .2s,background .2s}
+
+/* 회원 유형 */
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.types label{display:block;margin:0;cursor:pointer;font-weight:500}
+.types input{position:absolute;opacity:0;pointer-events:none}
+.types span{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.4;transition:.15s;height:100%}
+.types span b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
+.types input:checked+span{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.types input:checked+span b{color:var(--accent)}
+.types input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 약관 동의 */
+.agree{border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:20px 0 18px}
+.agree label{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13px;cursor:pointer;margin:0;font-weight:500}
+.agree label.all{font-weight:700;border-bottom:1px solid var(--line);padding:11px 0}
+.agree label em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--accent)}
+.agree label em.opt{color:var(--muted)}
+.agree label a{margin-left:auto;font-size:12px;color:var(--muted);text-decoration:underline}
+.agree.invalid{border-color:var(--err)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);margin:0;flex:none}
+
+.btn.block{padding:14px;font-size:15px}
+.btn[disabled]{opacity:.6;cursor:default}
+.between{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:-4px 0 18px}
+.between label{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink-2)}
+.between a,.linkbtn{color:var(--accent);font-weight:600;font-size:13px}
+.alt{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--muted)}
+.alt a{color:var(--accent);font-weight:700;margin-left:6px}
+
+.msg{display:none;border-radius:10px;padding:11px 14px;font-size:13px;margin-bottom:16px;line-height:1.5}
+.msg.show{display:block}
+.msg.err{background:#fdf0f1;color:#a8323f;border:1px solid #f4d3d7}
+.msg.ok{background:var(--ok-bg);color:#16695b;border:1px solid #c5e6df}
+.msg.info{background:var(--accent-soft);color:#3a44b0;border:1px solid #d6daf7}
+.msg button{color:inherit;font-weight:700;text-decoration:underline;padding:0}
+
+/* 완료 화면 */
+.done{text-align:center;padding:12px 0 4px}
+.done .ic{width:56px;height:56px;border-radius:16px;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-size:24px;font-weight:800;margin:0 auto 18px}
+.done h2{margin-bottom:8px}
+.done p{font-size:13.5px;color:var(--ink-2);margin-bottom:20px}
+.done p b{color:var(--ink)}
+[hidden]{display:none!important}
+
+@media (max-width:900px){
+  .auth{grid-template-columns:1fr;gap:32px;padding-top:32px}
+  .auth-side .perks{display:none}
+  .auth-side h1{font-size:32px}
+}
+@media (max-width:560px){
+  .auth-card{padding:24px 20px}
+  .types{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+}

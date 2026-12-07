@@ -41,6 +41,9 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .menu a::after{content:" ⌄";font-size:11px;color:var(--muted)}
 .util{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--ink-2)}
 .btn-dark{background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600}
+/* 로그인 상태 (js/vls-auth.js) */
+.util .who{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.util .who i{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
 
 /* ── Hero ───────────────────────────── */
 .crumb{font-size:12.5px;color:var(--muted);padding-top:28px}
