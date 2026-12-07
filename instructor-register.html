@@ -519,6 +519,8 @@ input::placeholder,textarea::placeholder{color:#b3b7c4}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="js/supabase-config.js"></script>
+<script type="module" src="js/vls-db.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -733,13 +735,26 @@ $('#fillDemo').onclick=()=>{
 };
 
 /* ---------- submit ---------- */
-$('#submit').onclick=()=>{
+let sending=false;
+$('#submit').onclick=async()=>{
+  if(sending)return;
   const reqs=$$('[data-req]');let first=null;
   reqs.forEach(f=>{const ok=fieldOk(f.dataset.req);f.classList.toggle('invalid',!ok);if(!ok&&!first)first=f});
   const goal=(+val('hours')||0)*60,acc=tlData().reduce((a,d)=>a+d.min,0);
   if(first){first.scrollIntoView({behavior:'smooth',block:'center'});const i=first.querySelector('input,select,textarea');i&&setTimeout(()=>i.focus({preventScroll:true}),400);toast('필수 항목을 확인해 주세요.');return}
   if(goal&&acc!==goal){$('#s4').scrollIntoView({behavior:'smooth'});toast(`수업 진행 합계(${acc}분)가 소요 시간(${goal}분)과 다릅니다.`);return}
   save(true);
+  const db=window.vlsDB;
+  if(!db||!db.configured){toast('저장소(Supabase)가 아직 연결되지 않았습니다. 관리자에게 문의해 주세요.');return}
+  const btn=$('#submit'),label=btn.textContent;
+  sending=true;btn.disabled=true;
+  try{
+    const outsWithFiles=[...outs.children].map(o=>({file:o.querySelector('input[type=file]').files[0]||null,type:o.querySelector('select').value,cap:o.querySelector('[data-k=cap]').value.trim(),prompt:o.querySelector('[data-k=prompt]').value.trim()}));
+    await db.submitRegistration({form:collect(),outs:outsWithFiles,onProgress:m=>{btn.textContent=m}});
+  }catch(err){
+    console.error(err);toast(err.message||'저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');return;
+  }finally{sending=false;btn.disabled=false;btn.textContent=label}
+  try{localStorage.removeItem(KEY)}catch(e){}
   $('#mDesc').textContent=`「${val('title')}」 강좌가 운영 관리자에게 전달되었습니다. 결과는 ${val('iemail')}로 안내드립니다.`;
   $('#modal').classList.add('show');$('#saveState').textContent='검토 대기 중';
 };

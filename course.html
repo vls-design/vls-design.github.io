@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLS · 강좌 상세</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="vls.css">
+<style>
+  /* DB 강좌 상세 (e03-aigc / e04-ceramic 과 같은 틀) */
+  .shot.img{background:#1b2036 center/cover no-repeat}
+  .shot.img::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(180deg,transparent,rgba(10,12,28,.55))}
+  .shot .lab,.shot .cap{z-index:1}
+  .shot.ph{background:linear-gradient(135deg,#3b2f8f,#6a4cd8 55%,#e46ba5)}
+  .shot.ph:nth-child(2n){background:linear-gradient(160deg,#2d7fae,#4aa3c9 60%,#8fd3f4)}
+  .shot.ph:nth-child(3n){background:linear-gradient(160deg,#5a3a28,#8a5a3c 60%,#b06a3b)}
+  .shot .prompt{position:absolute;left:14px;right:14px;top:44px;font:500 11.5px/1.5 ui-monospace,Consolas,monospace;
+    background:rgba(255,255,255,.14);padding:9px 10px;border-radius:8px;white-space:pre-wrap;z-index:1;max-height:calc(100% - 110px);overflow:hidden}
+  .gallery.n1{grid-template-columns:1fr;grid-template-rows:320px}
+  .gallery.n2{grid-template-columns:1.35fr 1fr;grid-template-rows:160px 160px}
+  .gallery.n3,.gallery.n4{grid-template-columns:1.35fr 1fr 1fr}
+  .gallery.n3 .shot:not(.tall){grid-row:span 2}
+  .gallery.n4 .shot:last-child{grid-column:span 2}
+  .bio{display:grid;grid-template-columns:auto 1fr;gap:20px;padding:26px;align-items:start}
+  .bio .av{width:56px;height:56px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:20px}
+  .bio h3{font-size:16px;margin:0 0 2px}
+  .bio small{color:var(--muted);font-size:12.5px}
+  .bio p{margin-top:10px;font-size:13.5px;color:var(--ink-2);white-space:pre-line}
+  .state{padding:120px 0;text-align:center;color:var(--muted)}
+  .state h2{color:var(--ink);font-size:20px;margin-bottom:8px}
+  .state .btn{margin-top:20px}
+  .notice{margin-top:20px;padding:10px 14px;border-radius:10px;background:#fff7e6;color:#8a5a00;font-size:12.5px;border:1px solid #f3dfb5}
+  .skel{background:linear-gradient(90deg,var(--chip),#fafbfc,var(--chip));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
+  @keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><b>V</b>VLS</a>
+    <nav class="menu">
+      <a class="on" href="index.html">프로그램 찾기</a>
+      <a href="schedule.html">단체 프로그램 구성</a>
+      <a href="instructor-register.html">기관·강사 참여</a>
+      <a href="#">VLS 소개</a>
+      <a href="#">고객지원</a>
+    </nav>
+    <div class="util"><a href="#">KR</a><a href="#">로그인</a><a class="btn-dark" href="#">회원가입</a></div>
+  </div>
+</header>
+
+<main class="wrap" id="app" aria-busy="true">
+  <div class="hero">
+    <div>
+      <div class="skel" style="height:14px;width:220px"></div>
+      <div class="skel" style="height:44px;width:80%;margin:20px 0 12px"></div>
+      <div class="skel" style="height:44px;width:55%;margin-bottom:24px"></div>
+      <div class="skel" style="height:16px;width:90%;margin-bottom:8px"></div>
+      <div class="skel" style="height:16px;width:70%"></div>
+    </div>
+    <div class="skel" style="height:320px;border-radius:18px"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>VLS Platform · 배움과 경험을 연결합니다.</span><span>주관 · 동서대학교 컴퓨터공학과</span></div>
+</footer>
+
+<script src="js/supabase-config.js"></script>
+<script type="module" src="js/course-page.js"></script>
+</body>
+</html>

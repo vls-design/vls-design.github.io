@@ -1,0 +1,162 @@
+-- VLS · 강좌 등록(instructor-register.html) 저장용 Supabase 스키마
+-- Supabase 대시보드 → SQL Editor 에 전체를 붙여넣고 Run 하세요. 여러 번 실행해도 안전합니다.
+--
+-- 보안 모델
+--   · 사이트 방문자(anon)는 "등록(INSERT)"만 할 수 있습니다. 조회·수정·삭제는 불가.
+--   · 등록된 내용과 이미지는 대시보드(관리자)에서만 확인합니다.
+--   · 이미지 버킷은 비공개이며 JPG·PNG·WEBP·GIF, 장당 10MB 이하만 허용합니다.
+
+-- ── 1. 강좌 등록 (텍스트) ───────────────────────────────
+create table if not exists public.course_registrations (
+  id               uuid primary key,
+  created_at       timestamptz not null default now(),
+  status           text not null default 'pending'
+                   check (status in ('pending', 'approved', 'rejected')),
+  category         text not null check (category in ('AI', 'AIGC', 'DESIGN', 'CONTENT')),
+  title            text not null check (char_length(title) between 1 and 30),
+  summary          text not null check (char_length(summary) between 1 and 40),
+  instructor_name  text not null check (char_length(instructor_name) between 1 and 50),
+  instructor_org   text not null check (char_length(instructor_org) between 1 and 100),
+  instructor_email text not null check (instructor_email ~* '^[^\s@]+@[^\s@]+\.[^\s@]+$'),
+  data             jsonb not null default '{}'::jsonb   -- 폼 전체 내용 (운영 정보·수업 진행·배우는 것 등)
+                   check (pg_column_size(data) < 200000)
+);
+
+comment on table public.course_registrations is '강사 강좌 등록 요청 (instructor-register.html)';
+
+-- ── 2. 결과물 예시 이미지 (메타데이터) ─────────────────
+create table if not exists public.course_registration_images (
+  id              bigint generated always as identity primary key,
+  registration_id uuid not null references public.course_registrations (id) on delete cascade,
+  position        smallint not null check (position between 0 and 19),
+  storage_path    text not null unique,            -- course-images 버킷 안의 경로
+  kind            text not null default 'IMAGE' check (kind in ('IMAGE', 'VIDEO', 'PROMPT')),
+  caption         text not null default '' check (char_length(caption) <= 200),
+  prompt          text not null default '' check (char_length(prompt) <= 500),
+  original_name   text not null default '' check (char_length(original_name) <= 255),
+  content_type    text not null default '',
+  size_bytes      integer not null default 0 check (size_bytes between 0 and 10485760),
+  created_at      timestamptz not null default now(),
+  unique (registration_id, position)
+);
+
+create index if not exists course_registration_images_reg_idx
+  on public.course_registration_images (registration_id);
+
+-- ── 3. 권한 (RLS): 방문자는 INSERT 만 ───────────────────
+alter table public.course_registrations       enable row level security;
+alter table public.course_registration_images enable row level security;
+
+grant usage on schema public to anon;
+grant insert on public.course_registrations       to anon;
+grant insert on public.course_registration_images to anon;
+
+drop policy if exists "anon can submit registration" on public.course_registrations;
+create policy "anon can submit registration"
+  on public.course_registrations for insert to anon
+  with check (status = 'pending');
+
+drop policy if exists "anon can attach images" on public.course_registration_images;
+create policy "anon can attach images"
+  on public.course_registration_images for insert to anon
+  with check (storage_path like registration_id::text || '/%');
+
+-- ── 4. 이미지 저장소 (Storage 버킷) ─────────────────────
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('course-images', 'course-images', false, 10485760,
+        array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- 방문자는 "<등록 uuid>/파일" 경로로 새 파일 업로드만 가능 (덮어쓰기·조회·삭제 불가)
+drop policy if exists "anon can upload course images" on storage.objects;
+create policy "anon can upload course images"
+  on storage.objects for insert to anon
+  with check (
+    bucket_id = 'course-images'
+    and (storage.foldername(name))[1] ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  );
+
+-- ── 5. 관리자용 보기: 등록 + 이미지 수 ──────────────────
+create or replace view public.course_registrations_overview
+with (security_invoker = true) as
+select r.id, r.created_at, r.status, r.category, r.title, r.summary,
+       r.instructor_name, r.instructor_org, r.instructor_email,
+       count(i.id) as image_count
+from public.course_registrations r
+left join public.course_registration_images i on i.registration_id = r.id
+group by r.id
+order by r.created_at desc;
+
+revoke all on public.course_registrations_overview from anon;
+
+-- ── 6. 공개 조회: 승인(approved)된 강좌만, 강사 연락처 제외 ─────
+-- 관리자가 승인할 때 강좌 코드(예: E-09)를 함께 입력합니다.
+alter table public.course_registrations add column if not exists course_code text;
+
+create or replace function public.is_approved_registration(reg_id text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.course_registrations
+    where id::text = reg_id and status = 'approved'
+  );
+$$;
+
+-- course.html?id=<uuid> 에서 호출. 연락처(iemail·itel)는 응답에서 제거합니다.
+create or replace function public.get_course(course_id uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'id', r.id,
+    'course_code', r.course_code,
+    'category', r.category,
+    'title', r.title,
+    'summary', r.summary,
+    'instructor_name', r.instructor_name,
+    'instructor_org', r.instructor_org,
+    'data', r.data - 'iemail' - 'itel' - '_agree',
+    'images', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'position', i.position, 'path', i.storage_path, 'kind', i.kind,
+               'caption', i.caption, 'prompt', i.prompt) order by i.position)
+      from public.course_registration_images i
+      where i.registration_id = r.id), '[]'::jsonb)
+  )
+  from public.course_registrations r
+  where r.id = course_id and r.status = 'approved';
+$$;
+
+revoke all on function public.is_approved_registration(text) from public;
+revoke all on function public.get_course(uuid) from public;
+grant execute on function public.is_approved_registration(text) to anon, authenticated;
+grant execute on function public.get_course(uuid) to anon, authenticated;
+
+-- 승인된 강좌의 이미지만 방문자가 볼 수 있음 (서명 URL 발급용)
+drop policy if exists "anon can view approved course images" on storage.objects;
+create policy "anon can view approved course images"
+  on storage.objects for select to anon
+  using (
+    bucket_id = 'course-images'
+    and public.is_approved_registration((storage.foldername(name))[1])
+  );
+
+-- ── 7. 메뉴판 목록: 승인된 강좌 카드용 요약 ─────────────
+create or replace function public.list_courses()
+returns setof jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'id', r.id,
+    'course_code', r.course_code,
+    'category', r.category,
+    'title', r.title,
+    'summary', r.summary,
+    'format', r.data ->> 'format',
+    'hours', r.data ->> 'hours'
+  )
+  from public.course_registrations r
+  where r.status = 'approved'
+  order by r.course_code nulls last, r.created_at;
+$$;
+
+revoke all on function public.list_courses() from public;
+grant execute on function public.list_courses() to anon, authenticated;

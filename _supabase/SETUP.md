@@ -1,0 +1,80 @@
+# Supabase 연동 설정 (강좌 등록 저장)
+
+`instructor-register.html`의 **검토 요청하기** 버튼을 누르면 등록 정보가 Supabase에 저장됩니다.
+
+- **텍스트** → `course_registrations` 테이블
+  - 주요 항목은 열로 저장합니다: 분야, 강좌명, 한 줄 소개, 강사 이름·소속·이메일.
+  - 폼 전체 내용은 `data`(jsonb)에 저장합니다.
+- **결과물 이미지** → `course-images` 저장소(비공개 버킷)
+  - 이미지 메타데이터는 `course_registration_images` 테이블에 저장합니다: 경로, 설명, 프롬프트, 크기.
+
+## 1. 프로젝트 만들기 (직접 진행)
+
+1. https://supabase.com 에 가입한 뒤 **New project**를 만듭니다.
+2. Region은 `Northeast Asia (Seoul)`를 권장합니다.
+
+## 2. 테이블·저장소 만들기
+
+1. 대시보드에서 **SQL Editor**를 엽니다.
+2. [`schema.sql`](schema.sql)의 전체 내용을 붙여넣고 **Run**을 누릅니다.
+3. 여러 번 실행해도 안전합니다.
+
+## 3. 키 입력
+
+1. 대시보드에서 **Project Settings → API Keys**를 엽니다.
+2. `js/supabase-config.js`에 아래 두 값을 넣습니다.
+
+```js
+window.VLS_SUPABASE = {
+  url: 'https://<프로젝트ID>.supabase.co',
+  publishableKey: 'sb_publishable_...'   // 또는 anon public key
+};
+```
+
+- publishable(anon) 키는 웹페이지에 공개되어도 됩니다.
+  - 방문자는 **등록(INSERT)만** 할 수 있고, 조회·수정·삭제는 막혀 있습니다.
+- **service_role / secret 키는 절대 넣지 마세요.**
+
+## 4. 등록 내용 확인 (관리자)
+
+| 보는 것 | 대시보드 위치 |
+|---|---|
+| 등록 목록 | **Table Editor → `course_registrations_overview`** |
+| 이미지 | **Storage → `course-images` → `<등록 id>/` 폴더** |
+| 승인 처리 | `course_registrations.status`를 `approved` / `rejected`로 변경 |
+
+## 참고 · 한계
+
+- 누구나 등록할 수 있는 공개 폼입니다.
+  - 스팸이 문제가 되면 Supabase의 CAPTCHA(hCaptcha/Turnstile) 연동이나 Edge Function 검증을 추가하세요.
+- 이미지를 올린 뒤 텍스트 저장이 실패하면, 이미지 파일만 저장소에 남을 수 있습니다.
+  - 대시보드에서 정리하세요.
+- `_supabase/` 폴더는 이름이 `_`로 시작하므로 GitHub Pages(Jekyll)가 사이트에 공개하지 않습니다.
+
+## 5. 강좌 상세 페이지 (course.html)
+
+e03-aigc·e04-ceramic와 같은 틀로, 등록 정보를 DB에서 불러와 보여 주는 페이지입니다.
+
+### 공개 절차
+
+1. Table Editor에서 `course_registrations`를 엽니다.
+2. 해당 행의 `course_code`에 강좌 코드(예: `E-09`)를 입력합니다.
+3. 같은 행의 `status`를 `approved`로 바꿉니다.
+4. 페이지 주소는 `course.html?id=<그 행의 id>`입니다.
+
+### 공개 범위
+
+| 항목 | 공개 여부 |
+|---|---|
+| 승인된 강좌 | 공개 |
+| 승인 전·반려된 강좌 | "찾을 수 없음"으로 표시 |
+| 강사 이메일·연락처 | 응답에서 제외 |
+| 이미지 | 승인된 강좌만, 1시간짜리 임시 URL로 표시 |
+
+### 미리보기
+
+- 주소: `course.html?preview=draft`
+- 강좌 등록 페이지의 임시저장본으로 화면을 미리 봅니다. DB는 사용하지 않습니다.
+- 이미지는 표시되지 않습니다.
+
+> 이미 `schema.sql`을 실행했다면, 바뀐 `schema.sql` 전체를 다시 실행하세요. 6번 블록(공개 조회)이 추가되었고, 다시 실행해도 안전합니다.
