@@ -284,3 +284,149 @@ join auth.users u on u.id = p.id
 order by p.created_at desc;
 
 revoke all on public.members_overview from anon, authenticated;
+
+-- ── 10. 강좌 등록은 회원만, 등록한 강사가 나중에 수정 ─────────
+-- · 로그인한 회원만 강좌를 등록합니다. 등록한 사람(user_id)이 함께 저장됩니다.
+-- · 본인 강좌만 보고 고칠 수 있습니다 (instructor-register.html?edit=<id>, mypage.html "내 강좌").
+-- · 고치면 상태가 다시 '검토 중(pending)'이 되어 메뉴판에서 빠지고, 관리자가 다시 승인하면 공개됩니다.
+--   강좌 코드(course_code)는 그대로 유지됩니다.
+alter table public.course_registrations
+  add column if not exists user_id uuid references auth.users (id) on delete set null;
+alter table public.course_registrations add column if not exists updated_at timestamptz;
+alter table public.course_registrations alter column user_id set default auth.uid();
+create index if not exists course_registrations_user_idx on public.course_registrations (user_id);
+
+-- 비회원(anon) 등록은 더 이상 받지 않습니다.
+drop policy if exists "anon can submit registration" on public.course_registrations;
+drop policy if exists "anon can attach images" on public.course_registration_images;
+drop policy if exists "anon can upload course images" on storage.objects;
+revoke insert on public.course_registrations from anon;
+revoke insert on public.course_registration_images from anon;
+
+-- 회원 권한 (칸 단위): 상태·강좌 코드·등록자는 회원이 바꿀 수 없습니다.
+revoke all on public.course_registrations from authenticated;
+revoke all on public.course_registration_images from authenticated;
+grant select on public.course_registrations to authenticated;
+grant insert (id, category, title, summary, instructor_name, instructor_org, instructor_email, data)
+  on public.course_registrations to authenticated;
+grant update (category, title, summary, instructor_name, instructor_org, instructor_email, data)
+  on public.course_registrations to authenticated;
+grant select, insert, delete on public.course_registration_images to authenticated;
+revoke all on public.course_registrations_overview from authenticated;
+
+drop policy if exists "member reads own registrations" on public.course_registrations;
+create policy "member reads own registrations"
+  on public.course_registrations for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "member submits registration" on public.course_registrations;
+create policy "member submits registration"
+  on public.course_registrations for insert to authenticated
+  with check ((select auth.uid()) = user_id and status = 'pending' and course_code is null);
+
+drop policy if exists "member edits own registration" on public.course_registrations;
+create policy "member edits own registration"
+  on public.course_registrations for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id and status = 'pending');
+
+-- 회원이 고치면 다시 검토 대기로. 관리자(대시보드) 수정은 상태를 그대로 둡니다.
+create or replace function public.registration_edited()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if current_user = 'authenticated' then
+    new.status      := 'pending';
+    new.course_code := old.course_code;
+    new.user_id     := old.user_id;
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+
+drop trigger if exists course_registrations_edited on public.course_registrations;
+create trigger course_registrations_edited
+  before update on public.course_registrations
+  for each row execute function public.registration_edited();
+
+-- 본인 강좌인지 (이미지 표·저장소 권한에서 사용)
+create or replace function public.owns_registration(reg_id text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.course_registrations
+    where id::text = reg_id and user_id = (select auth.uid())
+  );
+$$;
+revoke all on function public.owns_registration(text) from public, anon;
+grant execute on function public.owns_registration(text) to authenticated;
+
+drop policy if exists "member reads own images" on public.course_registration_images;
+create policy "member reads own images"
+  on public.course_registration_images for select to authenticated
+  using (public.owns_registration(registration_id::text));
+
+drop policy if exists "member attaches images" on public.course_registration_images;
+create policy "member attaches images"
+  on public.course_registration_images for insert to authenticated
+  with check (public.owns_registration(registration_id::text)
+              and storage_path like registration_id::text || '/%');
+
+drop policy if exists "member removes images" on public.course_registration_images;
+create policy "member removes images"
+  on public.course_registration_images for delete to authenticated
+  using (public.owns_registration(registration_id::text));
+
+-- 저장소: 본인 강좌 폴더(<등록 id>/)에만 올리기·보기·지우기
+drop policy if exists "member uploads own course images" on storage.objects;
+create policy "member uploads own course images"
+  on storage.objects for insert to authenticated
+  with check (bucket_id = 'course-images' and public.owns_registration((storage.foldername(name))[1]));
+
+drop policy if exists "member reads own course images" on storage.objects;
+create policy "member reads own course images"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'course-images' and public.owns_registration((storage.foldername(name))[1]));
+
+drop policy if exists "member deletes own course images" on storage.objects;
+create policy "member deletes own course images"
+  on storage.objects for delete to authenticated
+  using (bucket_id = 'course-images' and public.owns_registration((storage.foldername(name))[1]));
+
+-- 승인된 강좌 이미지는 로그인한 회원도 볼 수 있어야 합니다 (6번 정책을 넓힘).
+drop policy if exists "anon can view approved course images" on storage.objects;
+drop policy if exists "anyone can view approved course images" on storage.objects;
+create policy "anyone can view approved course images"
+  on storage.objects for select to anon, authenticated
+  using (bucket_id = 'course-images' and public.is_approved_registration((storage.foldername(name))[1]));
+
+-- 예전(비회원)에 등록한 강좌를 내 계정에 연결: 강사 이메일 = 인증된 내 로그인 이메일
+create or replace function public.claim_my_registrations()
+returns integer language plpgsql security definer set search_path = '' as $$
+declare
+  em text;
+  n  integer;
+begin
+  select u.email into em from auth.users u
+  where u.id = (select auth.uid()) and u.email_confirmed_at is not null;
+  if em is null then return 0; end if;
+  update public.course_registrations
+     set user_id = (select auth.uid())
+   where user_id is null and lower(instructor_email) = lower(em);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.claim_my_registrations() from public, anon;
+grant execute on function public.claim_my_registrations() to authenticated;
+
+-- 관리자용 보기에 수정 시각·등록 회원 추가
+create or replace view public.course_registrations_overview
+with (security_invoker = true) as
+select r.id, r.created_at, r.status, r.category, r.title, r.summary,
+       r.instructor_name, r.instructor_org, r.instructor_email,
+       count(i.id) as image_count,
+       r.updated_at, r.user_id, r.course_code
+from public.course_registrations r
+left join public.course_registration_images i on i.registration_id = r.id
+group by r.id
+order by coalesce(r.updated_at, r.created_at) desc;
+
+revoke all on public.course_registrations_overview from anon, authenticated;

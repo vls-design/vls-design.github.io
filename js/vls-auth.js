@@ -3,16 +3,9 @@
 //       <script type="module" src="js/vls-auth.js"></script>
 // - 일반 회원의 가입·로그인·로그아웃·비밀번호 재설정을 담당합니다.
 // - 헤더의 .util 영역(로그인/회원가입 링크)을 로그인 상태에 맞게 바꿉니다.
-// - 강좌 등록(vls-db.js)은 별도의 익명 연결을 쓰므로 로그인 여부와 관계없이 동작합니다.
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// - Supabase 연결은 js/vls-client.js 하나를 강좌 등록(vls-db.js)과 함께 씁니다.
+import { sb, configured } from './vls-client.js';
 
-const cfg = window.VLS_SUPABASE || {};
-const configured = !!(cfg.url && cfg.publishableKey);
-const sb = configured
-  ? createClient(cfg.url, cfg.publishableKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'vls-auth' },
-    })
-  : null;
 const auth = sb ? sb.auth : null;
 
 const base = new URL('.', location.href).href;   // 사이트 기준 주소 (…/vls-design.github.io/)

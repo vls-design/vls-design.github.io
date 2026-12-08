@@ -104,6 +104,21 @@ input::placeholder,textarea::placeholder{color:#b3b7c4}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .drop .tag{position:absolute;left:10px;top:10px;font-size:10px;font-weight:800;letter-spacing:.08em;background:rgba(20,26,46,.75);color:#fff;padding:4px 7px;border-radius:5px}
 .drop .ic{font-size:22px;display:block;margin-bottom:4px}
+.out{position:relative}
+.rmimg{position:absolute;right:8px;top:8px;z-index:2;font-size:11px;font-weight:700;background:rgba(20,26,46,.75);color:#fff;border:0;border-radius:6px;padding:4px 8px;cursor:pointer}
+.rmimg:hover{background:var(--err)}
+/* 로그인 상태 (js/vls-auth.js 가 .util 을 채움) */
+.util{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--ink-2)}
+.util .who{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.util .who i{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+.util .btn-dark{background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600}
+.gate-note{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;padding:14px 18px;border-radius:12px;background:var(--accent-soft);border:1px solid #d6daf7;color:#3a44b0;font-size:13.5px}
+.gate-note b{color:var(--ink)}
+.gate-note .btn{padding:8px 14px;font-size:13px}
+.edit-note{margin-top:20px;padding:14px 18px;border-radius:12px;background:var(--warn-bg);border:1px solid #efd9c6;color:#7a4a26;font-size:13.5px}
+.st-pending{background:var(--warn-bg);color:var(--warn)}
+.st-approved{background:var(--ok-bg);color:var(--ok)}
+.st-rejected{background:#fdf0f1;color:var(--err)}
 .out-b{padding:12px;display:grid;gap:8px}
 .out-b select,.out-b input{padding:8px 10px;font-size:13px;border-radius:8px}
 .out-b .row{display:flex;gap:8px}
@@ -216,35 +231,40 @@ input::placeholder,textarea::placeholder{color:#b3b7c4}
 
 <header class="gnb">
   <div class="gnb-in">
-    <a class="logo" href="#"><b>V</b>VLS</a>
+    <a class="logo" href="index.html"><b>V</b>VLS</a>
     <nav class="menu">
-      <a href="#">프로그램 찾기</a>
-      <a href="#">단체 프로그램 구성</a>
-      <a href="#" class="on">기관·강사 참여</a>
+      <a href="index.html">프로그램 찾기</a>
+      <a href="schedule.html">단체 프로그램 구성</a>
+      <a href="instructor-register.html" class="on">기관·강사 참여</a>
       <a href="#">VLS 소개</a>
       <a href="#">고객지원</a>
     </nav>
-    <div class="gnb-r">
-      <a href="#" class="hide-m">강사 센터</a>
-      <span class="me"><i>강</i><span class="hide-m">강사님</span></span>
+    <div class="gnb-r util">
+      <a href="login.html?next=instructor-register.html">로그인</a>
+      <a class="btn-dark" href="signup.html">회원가입</a>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="crumb">홈 › 기관·강사 참여 › 강사 센터 › 새 강좌 등록</div>
+  <div class="crumb">홈 › 기관·강사 참여 › 강사 센터 › <span id="crumbLast">새 강좌 등록</span></div>
 
   <section class="hero">
     <div>
-      <div class="eyebrow">INSTRUCTOR · NEW COURSE</div>
-      <h1>내 강좌를 등록하고,<br><em>메뉴판에 올려보세요.</em></h1>
-      <p class="lead">입력한 내용은 강좌 상세 페이지 형식으로 그대로 보여집니다. 운영 관리자 검토 후 교육 강좌 메뉴판에 공개됩니다.</p>
+      <div class="eyebrow" id="heroEb">INSTRUCTOR · NEW COURSE</div>
+      <h1 id="heroH">내 강좌를 등록하고,<br><em>메뉴판에 올려보세요.</em></h1>
+      <p class="lead" id="heroLead">입력한 내용은 강좌 상세 페이지 형식으로 그대로 보여집니다. 운영 관리자 검토 후 교육 강좌 메뉴판에 공개됩니다.</p>
     </div>
     <div class="hero-act">
       <span class="status" id="saveState">작성 중 · 저장 전</span>
       <button class="btn" type="button" id="fillDemo">E-03 예시로 채우기</button>
     </div>
   </section>
+  <div class="gate-note" id="gateNote" hidden>
+    <span><b>강좌 등록은 회원만 할 수 있습니다.</b> 작성한 내용은 이 브라우저에 임시저장되니, 로그인 후 이어서 제출하세요.</span>
+    <span style="display:flex;gap:8px"><a class="btn pri" href="login.html?next=instructor-register.html">로그인</a><a class="btn" href="signup.html">회원가입</a></span>
+  </div>
+  <div class="edit-note" id="editNote" hidden></div>
 
   <div class="layout">
     <!-- TOC -->
@@ -514,18 +534,28 @@ input::placeholder,textarea::placeholder{color:#b3b7c4}
       <div><b>STEP 02</b><span>수정이 필요하면 이메일로 의견을 드립니다.</span></div>
       <div><b>STEP 03</b><span>승인되면 강좌 코드가 확정되고 메뉴판에 공개됩니다.</span></div>
     </div>
-    <button class="btn dark block" type="button" id="mClose">확인</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <a class="btn block" href="mypage.html#courses" style="justify-content:center">내 강좌 보기</a>
+      <button class="btn dark block" type="button" id="mClose">확인</button>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script src="js/supabase-config.js"></script>
 <script type="module" src="js/vls-db.js"></script>
+<script type="module" src="js/vls-auth.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const form=$('#form');
+const EDIT_ID=new URLSearchParams(location.search).get('edit');
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EDIT=!!EDIT_ID;
 const KEY='vls-course-draft';
+const STATUS={pending:'검토 중',approved:'공개 중',rejected:'반려'};
+// 모듈(js/vls-db.js, js/vls-auth.js)이 준비될 때까지 기다림
+function ready(name){return new Promise(r=>{if(window[name])return r(window[name]);const t=setInterval(()=>{if(window[name]){clearInterval(t);r(window[name])}},50);setTimeout(()=>{clearInterval(t);r(window[name]||null)},10000)})}
 const CODES={AI:'E-09',AIGC:'E-09',DESIGN:'E-09',CONTENT:'E-09'};
 const RELATED=[
   ['E-01 / AI','AI 기초와 생활 속 인공지능'],['E-02 / AI','머신러닝 체험 실습'],
@@ -540,18 +570,20 @@ const TYPE_COL={'이론':'#8a90a3','실습':'#4b57d6','발표':'#1f8a78','체험
 const outs=$('#outs');
 function addOut(d={}){
   const el=document.createElement('div');el.className='out';
-  el.innerHTML=`<label class="drop"><span class="tag">${d.type||'IMAGE'}</span><span><span class="ic">＋</span>이미지 업로드</span><input type="file" accept="image/*"></label>
+  el.innerHTML=`<label class="drop"><span class="tag">${d.type||'IMAGE'}</span><span><span class="ic">＋</span>이미지 업로드</span><input type="file" accept="image/*"></label><button type="button" class="rmimg" hidden>이미지 빼기</button>
   <div class="out-b"><div class="row"><select data-k="type"><option>IMAGE</option><option>VIDEO</option><option>PROMPT</option></select><input type="text" data-k="cap" placeholder="작품 설명 · 예) 광안대교 야경 · 네온 시티"></div>
   <input type="text" data-k="prompt" placeholder="사용한 프롬프트 (선택)"></div>`;
-  const sel=el.querySelector('select'),tag=el.querySelector('.tag'),drop=el.querySelector('.drop');
+  const sel=el.querySelector('select'),tag=el.querySelector('.tag'),drop=el.querySelector('.drop'),rm=el.querySelector('.rmimg'),fi=el.querySelector('input[type=file]');
   sel.value=d.type||'IMAGE';
+  if(d.path){el.dataset.path=d.path;drop.classList.add('has');rm.hidden=false;if(d.url)drop.style.backgroundImage=`url("${d.url}")`}
+  rm.onclick=()=>{fi.value='';delete el.dataset.path;drop.style.backgroundImage='';drop.classList.remove('has');rm.hidden=true;update()};
   el.querySelector('[data-k=cap]').value=d.cap||'';
   el.querySelector('[data-k=prompt]').value=d.prompt||'';
   sel.onchange=()=>{tag.textContent=sel.value;update()};
   el.querySelector('input[type=file]').onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
     if(f.size>10*1024*1024){toast('10MB 이하 이미지만 올릴 수 있습니다.');return}
-    const r=new FileReader();r.onload=()=>{drop.style.backgroundImage=`url(${r.result})`;drop.classList.add('has');update()};r.readAsDataURL(f);
+    const r=new FileReader();r.onload=()=>{drop.style.backgroundImage=`url(${r.result})`;drop.classList.add('has');delete el.dataset.path;rm.hidden=false;update()};r.readAsDataURL(f);
   };
   outs.appendChild(el);
 }
@@ -696,6 +728,7 @@ function apply(o){
   update();
 }
 function save(silent){
+  if(EDIT){if(!silent)toast('수정 화면에서는 임시저장을 쓰지 않습니다. 「수정 내용 검토 요청」으로 저장해 주세요.');return}
   try{localStorage.setItem(KEY,JSON.stringify(collect()));}catch(e){}
   const d=new Date();$('#saveState').textContent=`임시저장됨 · ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
   if(!silent)toast('임시저장했습니다. (업로드한 이미지는 다시 첨부가 필요합니다)');
@@ -736,6 +769,7 @@ $('#fillDemo').onclick=()=>{
 
 /* ---------- submit ---------- */
 let sending=false;
+function showStatus(s){const n=$('#editNote');if(!n||n.hidden)return;n.querySelector('.status').className='status st-'+s;n.querySelector('.status').textContent=STATUS[s]||s}
 $('#submit').onclick=async()=>{
   if(sending)return;
   const reqs=$$('[data-req]');let first=null;
@@ -744,18 +778,31 @@ $('#submit').onclick=async()=>{
   if(first){first.scrollIntoView({behavior:'smooth',block:'center'});const i=first.querySelector('input,select,textarea');i&&setTimeout(()=>i.focus({preventScroll:true}),400);toast('필수 항목을 확인해 주세요.');return}
   if(goal&&acc!==goal){$('#s4').scrollIntoView({behavior:'smooth'});toast(`수업 진행 합계(${acc}분)가 소요 시간(${goal}분)과 다릅니다.`);return}
   save(true);
-  const db=window.vlsDB;
+  const db=window.vlsDB||await ready('vlsDB');
   if(!db||!db.configured){toast('저장소(Supabase)가 아직 연결되지 않았습니다. 관리자에게 문의해 주세요.');return}
+  const au=window.vlsAuth||await ready('vlsAuth');
+  if(!au||!(await au.currentUser())){
+    toast('로그인 후 등록할 수 있습니다. 작성한 내용은 임시저장했습니다.');
+    setTimeout(()=>location.href='login.html?next='+encodeURIComponent('instructor-register.html'+location.search),1400);return;
+  }
   const btn=$('#submit'),label=btn.textContent;
   sending=true;btn.disabled=true;
   try{
-    const outsWithFiles=[...outs.children].map(o=>({file:o.querySelector('input[type=file]').files[0]||null,type:o.querySelector('select').value,cap:o.querySelector('[data-k=cap]').value.trim(),prompt:o.querySelector('[data-k=prompt]').value.trim()}));
-    await db.submitRegistration({form:collect(),outs:outsWithFiles,onProgress:m=>{btn.textContent=m}});
+    const outsWithFiles=[...outs.children].map(o=>({file:o.querySelector('input[type=file]').files[0]||null,path:o.dataset.path||null,type:o.querySelector('select').value,cap:o.querySelector('[data-k=cap]').value.trim(),prompt:o.querySelector('[data-k=prompt]').value.trim()}));
+    const onProgress=m=>{btn.textContent=m};
+    if(EDIT) await db.updateRegistration({id:EDIT_ID,form:collect(),outs:outsWithFiles,onProgress});
+    else await db.submitRegistration({form:collect(),outs:outsWithFiles,onProgress});
   }catch(err){
     console.error(err);toast(err.message||'저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');return;
   }finally{sending=false;btn.disabled=false;btn.textContent=label}
-  try{localStorage.removeItem(KEY)}catch(e){}
-  $('#mDesc').textContent=`「${val('title')}」 강좌가 운영 관리자에게 전달되었습니다. 결과는 ${val('iemail')}로 안내드립니다.`;
+  if(!EDIT){try{localStorage.removeItem(KEY)}catch(e){}}
+  if(EDIT){
+    $('#mTitle').textContent='수정 내용이 접수되었습니다.';
+    $('#mDesc').textContent=`「${val('title')}」 강좌가 다시 검토 대기로 바뀌었습니다. 공개 중이던 강좌는 관리자가 다시 승인하면 메뉴판에 돌아옵니다.`;
+    showStatus('pending');
+  }else{
+    $('#mDesc').textContent=`「${val('title')}」 강좌가 운영 관리자에게 전달되었습니다. 결과는 ${val('iemail')}로 안내드립니다.`;
+  }
   $('#modal').classList.add('show');$('#saveState').textContent='검토 대기 중';
 };
 $('#mClose').onclick=()=>$('#modal').classList.remove('show');
@@ -770,8 +817,51 @@ form.addEventListener('submit',e=>e.preventDefault());
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('.toc a').forEach(a=>a.classList.toggle('active',a.dataset.s===e.target.id))}}),{rootMargin:'-40% 0px -55% 0px'});
 $$('.sec').forEach(s=>io.observe(s));
 
-let draft=null;try{draft=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(draft){apply(draft);$('#saveState').textContent='임시저장본 불러옴'}else apply({_lang:['한국어']});
+if(EDIT){
+  // ---------- 수정 모드: 내 강좌를 DB에서 불러오기 ----------
+  $('#crumbLast').textContent='강좌 수정';
+  $('#heroEb').textContent='INSTRUCTOR · EDIT COURSE';
+  $('#heroH').innerHTML='등록한 강좌를 고치고,<br><em>다시 검토를 요청하세요.</em>';
+  $('#heroLead').textContent='저장하면 강좌가 다시 검토 대기로 바뀝니다. 공개 중인 강좌는 관리자가 다시 승인할 때까지 메뉴판에서 잠시 빠집니다.';
+  $('#fillDemo').hidden=true;$('#save').parentElement.hidden=true;
+  $('#submit').textContent='수정 내용 검토 요청 →';
+  $('#saveState').textContent='불러오는 중…';
+  apply({_lang:['한국어']});
+  (async()=>{
+    const fail=m=>{$('#saveState').textContent='불러오기 실패';toast(m);$('#submit').disabled=true};
+    if(!UUID.test(EDIT_ID))return fail('강좌 주소가 올바르지 않습니다.');
+    const au=await ready('vlsAuth'),db=await ready('vlsDB');
+    if(!au||!db||!db.configured)return fail('저장소(Supabase)가 아직 연결되지 않았습니다.');
+    if(!(await au.currentUser())){location.replace('login.html?next='+encodeURIComponent('instructor-register.html?edit='+EDIT_ID));return}
+    try{
+      const r=await db.getMyRegistration(EDIT_ID);
+      if(!r)return fail('강좌를 찾지 못했습니다. 본인이 등록한 강좌만 고칠 수 있습니다.');
+      const o=r.data||{};
+      const byPos={};(r.images||[]).forEach(i=>byPos[i.position]={path:i.storage_path,url:i.url,type:i.kind,cap:i.caption,prompt:i.prompt});
+      const n=Math.max((o._outs||[]).length,...Object.keys(byPos).map(k=>+k+1),4);
+      o._outs=Array.from({length:n},(_,i)=>({...(byPos[i]||{}),...((o._outs||[])[i]||{}),path:byPos[i]&&byPos[i].path,url:byPos[i]&&byPos[i].url}));
+      apply(o);
+      if(r.course_code){$('#code').value=r.course_code;$('#pvCode').textContent=r.course_code}
+      const note=$('#editNote');note.hidden=false;
+      const when=new Date(r.updated_at||r.created_at).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      note.innerHTML=`<span class="status"></span> <b>「${esc(r.title)}」</b>${r.course_code?` · ${esc(r.course_code)}`:''} · 마지막 저장 ${esc(when)}${r.status==='approved'?' · 지금 메뉴판에 공개 중입니다. 수정하면 재승인 전까지 비공개가 됩니다.':''}`;
+      showStatus(r.status);
+      $('#saveState').textContent='등록된 내용 불러옴';
+    }catch(err){console.error(err);fail(err.message)}
+  })();
+}else{
+  let draft=null;try{draft=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(draft){apply(draft);$('#saveState').textContent='임시저장본 불러옴'}else apply({_lang:['한국어']});
+  // 로그인 안내 / 강사 정보 자동 채우기
+  ready('vlsAuth').then(async au=>{
+    if(!au||!au.configured)return;
+    const u=await au.currentUser();
+    if(!u){$('#gateNote').hidden=false;return}
+    if(!val('iemail')){$('#iemail').value=u.email}
+    if(!val('iname')){try{const p=await au.getProfile();if(p&&p.name)$('#iname').value=p.name;if(p&&p.org&&!val('iorg'))$('#iorg').value=p.org}catch(e){}}
+    update();
+  });
+}
 })();
 </script>
 </body>

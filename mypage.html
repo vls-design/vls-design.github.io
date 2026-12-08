@@ -24,6 +24,22 @@
   .actions{display:flex;gap:10px;align-items:center}
   .actions .btn.primary{min-width:140px}
   .actions span{font-size:12.5px;color:var(--muted)}
+  .clist{display:grid;gap:10px}
+  .citem{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .citem .tag{display:flex;gap:8px;align-items:center;font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .citem h3{font-size:15px;margin:6px 0 2px}
+  .citem p{font-size:12.5px;color:var(--ink-2)}
+  .citem small{display:block;font-size:11.5px;color:var(--muted);margin-top:6px}
+  .citem .go{display:flex;gap:6px}
+  .citem .go .btn{padding:8px 12px;font-size:13px}
+  .st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;letter-spacing:0;text-transform:none}
+  .st.pending{background:#f8efe7;color:#b06a3b}
+  .st.approved{background:var(--ok-bg);color:var(--ok)}
+  .st.rejected{background:#fdf0f1;color:var(--err)}
+  .cempty{border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;font-size:13.5px;color:var(--muted)}
+  .chead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .chead .btn{padding:8px 14px;font-size:13px;flex:none}
+  @media (max-width:560px){ .citem{grid-template-columns:1fr} }
   .gate{padding:120px 0;text-align:center;color:var(--muted)}
   .gate h2{color:var(--ink);font-size:20px;margin-bottom:8px}
   .gate .btn{margin-top:20px}
@@ -70,9 +86,20 @@
     </aside>
 
     <div class="stack">
+      <!-- 내 강좌 -->
+      <section class="auth-card" id="courses">
+        <div class="panel-top"><span>My Courses</span><b>01</b></div>
+        <div class="chead">
+          <div><h2>내 강좌</h2><p class="sub">기관·강사 참여에서 등록한 강좌입니다. 고치면 다시 검토를 거쳐 공개됩니다.</p></div>
+          <a class="btn primary" href="instructor-register.html">+ 새 강좌 등록</a>
+        </div>
+        <div class="msg" id="cmsg" role="status"></div>
+        <div class="clist" id="clist"><div class="cempty">불러오는 중…</div></div>
+      </section>
+
       <!-- 회원 정보 수정 -->
       <form class="auth-card" id="profileForm" novalidate>
-        <div class="panel-top"><span>Profile</span><b>01</b></div>
+        <div class="panel-top"><span>Profile</span><b>02</b></div>
         <h2>회원 정보</h2>
         <p class="sub">이름·소속·연락처를 바꿀 수 있습니다. 이메일은 로그인 아이디라 바꿀 수 없습니다.</p>
         <div class="msg" id="pmsg" role="status"></div>
@@ -119,7 +146,7 @@
 
       <!-- 비밀번호 변경 -->
       <form class="auth-card" id="pwForm" novalidate>
-        <div class="panel-top"><span>Security</span><b>02</b></div>
+        <div class="panel-top"><span>Security</span><b>03</b></div>
         <h2>비밀번호 변경</h2>
         <p class="sub">8자 이상, 영문과 숫자를 함께 사용해 주세요.</p>
         <div class="msg" id="wmsg" role="status"></div>
@@ -148,6 +175,7 @@
 <script src="js/supabase-config.js"></script>
 <script type="module">
   import vlsAuth from './js/vls-auth.js';
+  import { listMyRegistrations } from './js/vls-db.js';
   const $ = s => document.querySelector(s);
   const TYPE = { individual: '개인', group: '단체 담당자', student: '학생' };
   const pwOk = v => v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
@@ -199,10 +227,45 @@
       }
       show(p);
       $('#gate').hidden = true; $('#my').hidden = false;
+      loadCourses();
+      if (location.hash === '#courses') setTimeout(() => $('#courses').scrollIntoView({ behavior: 'smooth' }), 100);
     } catch (err) {
       gate('회원 정보를 불러오지 못했습니다', err.message, '<a class="btn" href="mypage.html">다시 시도</a>');
     }
   })();
+
+  // 내 강좌 목록
+  const ST = { pending: '검토 중', approved: '공개 중', rejected: '반려' };
+  const CAT = { AI: 'AI', AIGC: 'AIGC', DESIGN: 'Design', CONTENT: 'Content' };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function loadCourses() {
+    const box = $('#clist');
+    try {
+      const list = await listMyRegistrations();
+      if (!list.length) {
+        box.innerHTML = '<div class="cempty">아직 등록한 강좌가 없습니다.<br>예전에 로그인 없이 등록했다면, 그때 적은 강사 이메일과 같은 이메일로 가입하면 여기에 나타납니다.</div>';
+        return;
+      }
+      box.innerHTML = list.map(c => {
+        const id = encodeURIComponent(c.id);
+        const when = c.updated_at ? `수정 ${fmtTime(c.updated_at)}` : `등록 ${fmt(c.created_at)}`;
+        return `<div class="citem">
+          <div>
+            <div class="tag"><span>${esc(c.course_code || 'NEW')} / ${esc(CAT[c.category] || c.category)}</span><span class="st ${esc(c.status)}">${esc(ST[c.status] || c.status)}</span></div>
+            <h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p>
+            <small>${esc(when)} · 결과물 이미지 ${c.image_count}장</small>
+          </div>
+          <div class="go">
+            ${c.status === 'approved' ? `<a class="btn" href="course.html?id=${id}">보기</a>` : ''}
+            <a class="btn primary" href="instructor-register.html?edit=${id}">수정</a>
+          </div>
+        </div>`;
+      }).join('');
+    } catch (err) {
+      box.innerHTML = '';
+      say($('#cmsg'), err.message);
+    }
+  }
 
   // 회원 정보 저장
   $('#profileForm').addEventListener('submit', async e => {
