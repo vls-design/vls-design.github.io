@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLS · 마이페이지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="vls.css">
+<link rel="stylesheet" href="auth.css">
+<style>
+  .my{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start;padding:40px 0 96px}
+  .me-card{position:sticky;top:96px}
+  .me-card .av{width:64px;height:64px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:26px;font-weight:800;margin:6px 0 16px}
+  .me-card h2{font-size:22px;margin-bottom:2px}
+  .me-card .mail{font-size:13px;color:var(--muted);word-break:break-all}
+  .me-card .pills{margin:14px 0 6px}
+  .me-card .info{margin-top:14px}
+  .me-card .btn{margin-top:18px}
+  .stack{display:grid;gap:20px}
+  .stack .auth-card h2{font-size:18px}
+  .ro{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2)}
+  .ro small{color:var(--muted)}
+  .switch{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer;margin:4px 0 20px}
+  .actions{display:flex;gap:10px;align-items:center}
+  .actions .btn.primary{min-width:140px}
+  .actions span{font-size:12.5px;color:var(--muted)}
+  .gate{padding:120px 0;text-align:center;color:var(--muted)}
+  .gate h2{color:var(--ink);font-size:20px;margin-bottom:8px}
+  .gate .btn{margin-top:20px}
+  @media (max-width:900px){ .my{grid-template-columns:1fr} .me-card{position:static} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><b>V</b>VLS</a>
+    <nav class="menu">
+      <a href="index.html">프로그램 찾기</a>
+      <a href="schedule.html">단체 프로그램 구성</a>
+      <a href="instructor-register.html">기관·강사 참여</a>
+      <a href="#">VLS 소개</a>
+      <a href="#">고객지원</a>
+    </nav>
+    <div class="util"><a href="#">KR</a><a href="login.html">로그인</a><a class="btn-dark" href="signup.html">회원가입</a></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumb">홈 › <span>마이페이지</span></div>
+
+  <div class="gate" id="gate">
+    <h2>회원 정보를 불러오는 중…</h2>
+  </div>
+
+  <div class="my" id="my" hidden>
+    <!-- 요약 -->
+    <aside class="panel me-card">
+      <div class="panel-top"><span>My Page</span><b>VLS / Member</b></div>
+      <div class="av" id="av">V</div>
+      <h2 id="vName"></h2>
+      <div class="mail" id="vEmail"></div>
+      <div class="pills"><span class="pill a" id="vType"></span><span class="pill" id="vRole" hidden>관리자</span></div>
+      <ul class="info">
+        <li><span>가입일</span><b id="vJoined"></b></li>
+        <li><span>소속</span><b id="vOrg"></b></li>
+        <li><span>새 강좌 소식</span><b id="vMkt"></b></li>
+      </ul>
+      <button class="btn block" id="logout" type="button">로그아웃</button>
+    </aside>
+
+    <div class="stack">
+      <!-- 회원 정보 수정 -->
+      <form class="auth-card" id="profileForm" novalidate>
+        <div class="panel-top"><span>Profile</span><b>01</b></div>
+        <h2>회원 정보</h2>
+        <p class="sub">이름·소속·연락처를 바꿀 수 있습니다. 이메일은 로그인 아이디라 바꿀 수 없습니다.</p>
+        <div class="msg" id="pmsg" role="status"></div>
+
+        <div class="f">
+          <span class="lbl">이메일 (로그인 아이디)</span>
+          <div class="ro"><span id="roEmail"></span><small>변경 불가</small></div>
+        </div>
+
+        <div class="f">
+          <span class="lbl">회원 유형<span class="req">*</span></span>
+          <div class="types" role="radiogroup" aria-label="회원 유형">
+            <label><input type="radio" name="type" value="individual"><span><b>개인</b>관광객·일반인</span></label>
+            <label><input type="radio" name="type" value="group"><span><b>단체 담당자</b>학교·기관 인솔</span></label>
+            <label><input type="radio" name="type" value="student"><span><b>학생</b>대학생 교류단</span></label>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="f" id="f-name">
+            <label for="name">이름<span class="req">*</span></label>
+            <input type="text" id="name" autocomplete="name" maxlength="40">
+            <div class="errmsg">이름을 입력해 주세요.</div>
+          </div>
+          <div class="f">
+            <label for="org">소속 <small>선택</small></label>
+            <input type="text" id="org" autocomplete="organization" placeholder="학교·기관명" maxlength="60">
+          </div>
+        </div>
+
+        <div class="f" id="f-phone">
+          <label for="phone">휴대전화 <small>선택 · 단체 신청 연락용</small></label>
+          <input type="tel" id="phone" autocomplete="tel" placeholder="010-0000-0000" maxlength="20">
+          <div class="errmsg">숫자와 - 만 입력해 주세요.</div>
+        </div>
+
+        <label class="switch"><input type="checkbox" id="mkt">새 강좌·프로그램 소식 받기 (선택)</label>
+
+        <div class="actions">
+          <button class="btn primary" type="submit" id="saveBtn">저장하기</button>
+          <span id="updated"></span>
+        </div>
+      </form>
+
+      <!-- 비밀번호 변경 -->
+      <form class="auth-card" id="pwForm" novalidate>
+        <div class="panel-top"><span>Security</span><b>02</b></div>
+        <h2>비밀번호 변경</h2>
+        <p class="sub">8자 이상, 영문과 숫자를 함께 사용해 주세요.</p>
+        <div class="msg" id="wmsg" role="status"></div>
+        <div class="row2">
+          <div class="f" id="f-npw">
+            <label for="npw">새 비밀번호</label>
+            <div class="pw"><input type="password" id="npw" autocomplete="new-password" maxlength="72"><button type="button" data-toggle="npw">보기</button></div>
+            <div class="errmsg">8자 이상, 영문+숫자</div>
+          </div>
+          <div class="f" id="f-npw2">
+            <label for="npw2">새 비밀번호 확인</label>
+            <div class="pw"><input type="password" id="npw2" autocomplete="new-password" maxlength="72"><button type="button" data-toggle="npw2">보기</button></div>
+            <div class="errmsg">비밀번호가 일치하지 않습니다.</div>
+          </div>
+        </div>
+        <div class="actions"><button class="btn" type="submit" id="pwBtn">비밀번호 변경</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>VLS Platform · 배움과 경험을 연결합니다.</span><span>주관 · 동서대학교 컴퓨터공학과</span></div>
+</footer>
+
+<script src="js/supabase-config.js"></script>
+<script type="module">
+  import vlsAuth from './js/vls-auth.js';
+  const $ = s => document.querySelector(s);
+  const TYPE = { individual: '개인', group: '단체 담당자', student: '학생' };
+  const pwOk = v => v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
+  const fmt = d => d ? new Date(d).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : '-';
+  const fmtTime = d => d ? new Date(d).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  function say(el, text, kind = 'err') { el.className = `msg ${kind} show`; el.textContent = text; }
+  function gate(title, text, btn) {
+    $('#gate').innerHTML = `<h2>${title}</h2><p>${text}</p>${btn || ''}`;
+  }
+
+  document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
+    const i = document.getElementById(b.dataset.toggle);
+    i.type = i.type === 'password' ? 'text' : 'password';
+    b.textContent = i.type === 'password' ? '보기' : '숨기기';
+  }));
+  document.addEventListener('input', e => e.target.closest('.f')?.classList.remove('invalid'));
+
+  function show(p) {
+    const name = p.name || p.email.split('@')[0];
+    $('#av').textContent = name.slice(0, 1);
+    $('#vName').textContent = name + '님';
+    $('#vEmail').textContent = p.email;
+    $('#vType').textContent = TYPE[p.member_type] || p.member_type;
+    $('#vRole').hidden = p.role !== 'admin';
+    $('#vJoined').textContent = fmt(p.created_at);
+    $('#vOrg').textContent = p.org || '-';
+    $('#vMkt').textContent = p.marketing ? '받음' : '받지 않음';
+    $('#roEmail').textContent = p.email;
+    $('#name').value = p.name;
+    $('#org').value = p.org;
+    $('#phone').value = p.phone;
+    $('#mkt').checked = p.marketing;
+    const r = document.querySelector(`input[name=type][value="${p.member_type}"]`);
+    if (r) r.checked = true;
+    $('#updated').textContent = p.updated_at && p.updated_at !== p.created_at ? `마지막 수정 ${fmtTime(p.updated_at)}` : '';
+  }
+
+  // 로그인 확인 → 회원 정보 불러오기
+  (async () => {
+    if (!vlsAuth.configured) { gate('회원 서버가 연결되지 않았습니다', 'js/supabase-config.js 설정을 확인해 주세요.'); return; }
+    const user = await vlsAuth.currentUser();
+    if (!user) { location.replace('login.html?next=mypage.html'); return; }
+    try {
+      const p = await vlsAuth.getProfile();
+      if (!p) {
+        gate('회원 정보가 아직 없습니다', '회원 정보 표(profiles)가 준비되지 않았거나 만들어지는 중입니다. 잠시 후 새로고침해 주세요.',
+          '<a class="btn" href="index.html">메인으로</a>');
+        return;
+      }
+      show(p);
+      $('#gate').hidden = true; $('#my').hidden = false;
+    } catch (err) {
+      gate('회원 정보를 불러오지 못했습니다', err.message, '<a class="btn" href="mypage.html">다시 시도</a>');
+    }
+  })();
+
+  // 회원 정보 저장
+  $('#profileForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('#name').value.trim(), org = $('#org').value.trim(), phone = $('#phone').value.trim();
+    const badName = !name, badPhone = !!phone && !/^[0-9+ -]{9,20}$/.test(phone);
+    $('#f-name').classList.toggle('invalid', badName);
+    $('#f-phone').classList.toggle('invalid', badPhone);
+    if (badName || badPhone) return;
+    const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = '저장 중…';
+    try {
+      const p = await vlsAuth.updateProfile({
+        name, org, phone, marketing: $('#mkt').checked,
+        memberType: document.querySelector('input[name=type]:checked')?.value || 'individual',
+      });
+      show(p);
+      say($('#pmsg'), '저장되었습니다.', 'ok');
+      vlsAuth.currentUser().then(vlsAuth.renderNav);
+    } catch (err) { say($('#pmsg'), err.message); }
+    btn.disabled = false; btn.textContent = '저장하기';
+  });
+
+  // 비밀번호 변경
+  $('#pwForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = $('#npw').value, b = $('#npw2').value;
+    const b1 = !pwOk(a), b2 = !b || a !== b;
+    $('#f-npw').classList.toggle('invalid', b1);
+    $('#f-npw2').classList.toggle('invalid', b2);
+    if (b1 || b2) return;
+    const btn = $('#pwBtn'); btn.disabled = true;
+    try {
+      await vlsAuth.updatePassword(a);
+      $('#npw').value = $('#npw2').value = '';
+      say($('#wmsg'), '비밀번호가 변경되었습니다.', 'ok');
+    } catch (err) { say($('#wmsg'), err.message); }
+    btn.disabled = false;
+  });
+
+  $('#logout').addEventListener('click', async () => { await vlsAuth.signOut(); location.replace('index.html'); });
+</script>
+</body>
+</html>

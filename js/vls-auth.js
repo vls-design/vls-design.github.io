@@ -8,11 +8,12 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const cfg = window.VLS_SUPABASE || {};
 const configured = !!(cfg.url && cfg.publishableKey);
-const auth = configured
+const sb = configured
   ? createClient(cfg.url, cfg.publishableKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'vls-auth' },
-    }).auth
+    })
   : null;
+const auth = sb ? sb.auth : null;
 
 const base = new URL('.', location.href).href;   // 사이트 기준 주소 (…/vls-design.github.io/)
 
@@ -86,18 +87,44 @@ async function currentUser() {
   return data.session ? data.session.user : null;
 }
 
+/** 내 회원 정보 (public.profiles). 로그인 전이거나 아직 없으면 null */
+async function getProfile() {
+  const user = await currentUser();
+  if (!user) return null;
+  const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error) throw new Error(`회원 정보 조회 실패: ${ko(error)}`);
+  return data;
+}
+
+/** 내 회원 정보 수정 (이름·회원 유형·소속·휴대전화·소식 수신만 가능) */
+async function updateProfile({ name, memberType, org, phone, marketing }) {
+  need();
+  const user = await currentUser();
+  if (!user) throw new Error('로그인이 필요합니다.');
+  const { data, error } = await sb.from('profiles')
+    .update({ name, member_type: memberType, org: org || '', phone: phone || '', marketing: !!marketing })
+    .eq('id', user.id).select().maybeSingle();
+  if (error) throw new Error(`저장 실패: ${ko(error)}`);
+  if (!data) throw new Error('회원 정보를 찾지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  // 헤더 이름 등 다른 곳에서도 쓰도록 로그인 정보에도 반영 (실패해도 무시)
+  auth.updateUser({ data: { name, member_type: memberType, org: org || '', phone: phone || '', marketing: !!marketing } }).catch(() => {});
+  return data;
+}
+
 function onChange(cb) { if (auth) auth.onAuthStateChange((evt, session) => cb(evt, session ? session.user : null)); }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** 헤더 .util 영역을 로그인 상태에 맞게 표시 */
-function renderNav(user) {
+async function renderNav(user) {
   const util = document.querySelector('header .util');
   if (!util) return;
-  const here = encodeURIComponent(location.pathname.split('/').pop() + location.search);
+  const here = encodeURIComponent((location.pathname.split('/').pop() || 'index.html') + location.search);
   if (user) {
-    const name = (user.user_metadata && user.user_metadata.name) || user.email.split('@')[0];
-    util.innerHTML = `<a href="#">KR</a><span class="who"><i>${esc(name.slice(0, 1))}</i>${esc(name)}님</span><a href="#" data-logout>로그아웃</a>`;
+    let name = (user.user_metadata && user.user_metadata.name) || '';
+    try { const p = await getProfile(); if (p && p.name) name = p.name; } catch (e) { /* 표가 없으면 가입 정보 이름 사용 */ }
+    name = name || user.email.split('@')[0];
+    util.innerHTML = `<a href="#">KR</a><a class="who" href="mypage.html" title="마이페이지"><i>${esc(name.slice(0, 1))}</i>${esc(name)}님</a><a href="#" data-logout>로그아웃</a>`;
     util.querySelector('[data-logout]').addEventListener('click', async e => {
       e.preventDefault(); await signOut(); location.reload();
     });
@@ -108,10 +135,11 @@ function renderNav(user) {
 
 if (auth) {
   currentUser().then(renderNav);
-  onChange((evt, user) => { if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT') renderNav(user); });
+  // 인증 이벤트 안에서 바로 DB를 부르면 잠금이 걸릴 수 있어 한 박자 늦춰 실행합니다.
+  onChange((evt, user) => { if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT') setTimeout(() => renderNav(user), 0); });
 }
 
-const vlsAuth = { configured, signUp, signIn, signOut, resendConfirm, sendReset, updatePassword, currentUser, onChange };
+const vlsAuth = { configured, signUp, signIn, signOut, resendConfirm, sendReset, updatePassword, currentUser, getProfile, updateProfile, onChange, renderNav };
 export default vlsAuth;
-export { configured, signUp, signIn, signOut, resendConfirm, sendReset, updatePassword, currentUser, onChange };
+export { configured, signUp, signIn, signOut, resendConfirm, sendReset, updatePassword, currentUser, getProfile, updateProfile, onChange, renderNav };
 window.vlsAuth = vlsAuth;

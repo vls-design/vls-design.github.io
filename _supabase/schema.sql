@@ -160,3 +160,127 @@ $$;
 
 revoke all on function public.list_courses() from public;
 grant execute on function public.list_courses() to anon, authenticated;
+
+-- ── 8. 회원 정보 (signup.html / login.html / mypage.html) ─────
+-- 로그인 계정은 Supabase Auth(auth.users)가 관리하고, 회원 정보는 이 표에 저장합니다.
+-- 가입하면 트리거가 가입 폼 내용(user_metadata)으로 자동으로 한 줄을 만듭니다.
+-- 회원은 본인 정보만 보고 고칠 수 있습니다. role·email 은 회원이 바꿀 수 없습니다.
+create table if not exists public.profiles (
+  id          uuid primary key references auth.users (id) on delete cascade,
+  email       text not null default '',
+  name        text not null default '' check (char_length(name) <= 40),
+  member_type text not null default 'individual'
+              check (member_type in ('individual', 'group', 'student')),
+  org         text not null default '' check (char_length(org) <= 60),
+  phone       text not null default '' check (phone ~ '^[0-9+ -]{0,20}$'),
+  marketing   boolean not null default false,
+  role        text not null default 'member' check (role in ('member', 'admin')),
+  agreed_at   timestamptz,                       -- 필수 약관 동의 시각 (가입 시각)
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+comment on table public.profiles is '일반 회원 정보 (가입 시 자동 생성)';
+
+alter table public.profiles enable row level security;
+
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
+grant update (name, member_type, org, phone, marketing) on public.profiles to authenticated;
+
+drop policy if exists "member can read own profile" on public.profiles;
+create policy "member can read own profile"
+  on public.profiles for select to authenticated
+  using ((select auth.uid()) = id);
+
+drop policy if exists "member can update own profile" on public.profiles;
+create policy "member can update own profile"
+  on public.profiles for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
+-- 가입하면 auth.users 의 가입 폼 값(user_metadata)으로 profiles 한 줄을 만듭니다.
+-- 값이 이상해도 가입 자체가 막히지 않도록 안전하게 걸러 넣습니다.
+create or replace function public.handle_new_member()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+begin
+  insert into public.profiles (id, email, name, member_type, org, phone, marketing, agreed_at)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    left(btrim(coalesce(m ->> 'name', '')), 40),
+    case when m ->> 'member_type' in ('individual', 'group', 'student')
+         then m ->> 'member_type' else 'individual' end,
+    left(btrim(coalesce(m ->> 'org', '')), 60),
+    case when coalesce(m ->> 'phone', '') ~ '^[0-9+ -]{0,20}$' then coalesce(m ->> 'phone', '') else '' end,
+    coalesce(m ->> 'marketing', '') = 'true',
+    new.created_at
+  )
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_member();
+
+-- 로그인 이메일이 바뀌면 profiles.email 도 맞춥니다.
+create or replace function public.handle_member_email()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles set email = coalesce(new.email, '') where id = new.id;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_email_changed on auth.users;
+create trigger on_auth_user_email_changed
+  after update of email on auth.users
+  for each row when (old.email is distinct from new.email)
+  execute function public.handle_member_email();
+
+-- 수정 시각 자동 기록
+create or replace function public.touch_updated_at()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+
+drop trigger if exists profiles_touch on public.profiles;
+create trigger profiles_touch
+  before update on public.profiles
+  for each row execute function public.touch_updated_at();
+
+-- 트리거 함수는 사이트에서 직접 부를 수 없게 막습니다.
+revoke all on function public.handle_new_member() from public, anon, authenticated;
+revoke all on function public.handle_member_email() from public, anon, authenticated;
+
+-- 이 표를 만들기 전에 가입한 회원도 채워 넣습니다.
+insert into public.profiles (id, email, name, member_type, org, phone, marketing, agreed_at)
+select u.id,
+       coalesce(u.email, ''),
+       left(btrim(coalesce(u.raw_user_meta_data ->> 'name', '')), 40),
+       case when u.raw_user_meta_data ->> 'member_type' in ('individual', 'group', 'student')
+            then u.raw_user_meta_data ->> 'member_type' else 'individual' end,
+       left(btrim(coalesce(u.raw_user_meta_data ->> 'org', '')), 60),
+       case when coalesce(u.raw_user_meta_data ->> 'phone', '') ~ '^[0-9+ -]{0,20}$'
+            then coalesce(u.raw_user_meta_data ->> 'phone', '') else '' end,
+       coalesce(u.raw_user_meta_data ->> 'marketing', '') = 'true',
+       u.created_at
+from auth.users u
+on conflict (id) do nothing;
+
+-- ── 9. 관리자용 보기: 회원 목록 ─────────────────────────
+create or replace view public.members_overview
+with (security_invoker = true) as
+select p.created_at as joined_at, p.name, p.email, p.member_type, p.org, p.phone,
+       p.marketing, p.role, u.email_confirmed_at is not null as email_confirmed,
+       u.last_sign_in_at
+from public.profiles p
+join auth.users u on u.id = p.id
+order by p.created_at desc;
+
+revoke all on public.members_overview from anon, authenticated;

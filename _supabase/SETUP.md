@@ -81,13 +81,21 @@ e03-aigc·e04-ceramic와 같은 틀로, 등록 정보를 DB에서 불러와 보�
 
 ## 6. 일반 회원가입·로그인 (signup.html / login.html)
 
-Supabase Auth(이메일+비밀번호)를 사용합니다. 별도 테이블이나 SQL은 필요 없습니다.
+로그인 계정은 Supabase Auth(이메일+비밀번호)가, 회원 정보는 DB의 `profiles` 표가 맡습니다.
+`schema.sql` 8·9번 블록이 표·권한·자동 생성 트리거를 만듭니다.
 
 | 항목 | 저장 위치 |
 |---|---|
 | 이메일·비밀번호 | Supabase Auth (비밀번호는 암호화 저장) |
-| 이름·회원 유형·소속·휴대전화·마케팅 동의 | 사용자 `user_metadata` |
-| 회원 목록 | 대시보드 **Authentication → Users** |
+| 이름·회원 유형·소속·휴대전화·소식 수신·약관 동의 시각 | `public.profiles` (가입하면 트리거가 자동으로 한 줄 생성) |
+| 회원 목록 (관리자) | **Table Editor → `members_overview`** (인증 여부·마지막 로그인 포함) |
+| 로그인 계정 관리 | **Authentication → Users** |
+
+권한
+- 회원은 **본인 정보만** 보고 고칠 수 있습니다 (`mypage.html`).
+- 회원이 고칠 수 있는 칸: 이름·회원 유형·소속·휴대전화·소식 수신. `email`·`role`은 못 바꿉니다.
+- 관리자로 지정하려면 Table Editor에서 그 회원의 `profiles.role`을 `admin`으로 바꿉니다 (현재는 표시만 됨).
+- 회원 계정을 지우면(Authentication → Users → Delete) `profiles` 줄도 함께 지워집니다.
 
 ### 대시보드 설정 (직접 진행)
 
@@ -102,5 +110,6 @@ Supabase Auth(이메일+비밀번호)를 사용합니다. 별도 테이블이나
 
 - 가입 → 인증 메일 → `login.html?confirmed=1` 로 돌아와 로그인
 - 비밀번호 찾기 → 재설정 메일 → `login.html?reset=1` 에서 새 비밀번호 설정
-- 로그인하면 모든 페이지 헤더가 "이름님 · 로그아웃"으로 바뀝니다 (`js/vls-auth.js`).
+- 로그인하면 모든 페이지 헤더가 "이름님 · 로그아웃"으로 바뀌고, 이름을 누르면 마이페이지로 갑니다 (`js/vls-auth.js`).
+- 마이페이지(`mypage.html`): 회원 정보 보기·수정, 비밀번호 변경, 로그아웃.
 - 약관 "보기" 링크는 아직 빈 링크입니다. 약관·개인정보 처리방침 문서가 준비되면 연결하세요.

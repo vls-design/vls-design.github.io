@@ -175,7 +175,7 @@
     if (!EMAIL.test(v.email)) bad.push('f-email');
     if (!pwOk(v.pw)) bad.push('f-pw');
     if (!v.pw2 || v.pw2 !== v.pw) bad.push('f-pw2');
-    if (v.phone && !/^[0-9+\-\s]{9,20}$/.test(v.phone)) bad.push('f-phone');
+    if (v.phone && !/^[0-9+ -]{9,20}$/.test(v.phone)) bad.push('f-phone');
     document.querySelectorAll('.f').forEach(f => f.classList.toggle('invalid', bad.includes(f.id)));
     const agreeOk = ags.filter(a => a.dataset.req !== undefined).every(a => a.checked);
     $('#agree').classList.toggle('invalid', !agreeOk);
