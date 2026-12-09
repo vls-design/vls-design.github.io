@@ -15,6 +15,10 @@ const KO = [
   [/email not confirmed/i, '이메일 인증이 아직 완료되지 않았습니다. 받은 메일의 인증 링크를 눌러 주세요.'],
   [/already (registered|been registered)|user already exists/i, '이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주세요.'],
   [/password should be at least|weak password|password.*(short|weak)/i, '비밀번호가 너무 짧거나 단순합니다. 8자 이상, 영문과 숫자를 섞어 주세요.'],
+  [/email rate limit/i, '인증 메일 발송 한도(시간당)를 넘었습니다. 1시간쯤 뒤에 다시 시도해 주세요. (관리자: SMTP 연결 필요)'],
+  [/not authorized|email_address_not_authorized/i, '지금은 이 이메일로 인증 메일을 보낼 수 없습니다. (관리자: Supabase 기본 메일은 팀원 이메일로만 발송됩니다 — SMTP 연결 필요)'],
+  [/error sending (confirmation|recovery|magic)|sending.*email/i, '인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요. (관리자: SMTP 설정 확인 필요)'],
+  [/database error/i, '회원 정보를 저장하지 못했습니다. 관리자에게 문의해 주세요. (관리자: profiles 트리거 확인 필요)'],
   [/rate limit|too many|security purposes/i, '요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.'],
   [/invalid.*email|unable to validate email/i, '이메일 주소 형식을 확인해 주세요.'],
   [/signups? not allowed|signup.*disabled/i, '현재 회원가입이 열려 있지 않습니다. 관리자에게 문의해 주세요.'],
@@ -22,7 +26,9 @@ const KO = [
 ];
 function ko(err) {
   const m = (err && err.message) || String(err || '');
-  for (const [re, txt] of KO) if (re.test(m)) return txt;
+  const code = (err && err.code) || '';
+  if (m) console.warn('[vls-auth]', code, m);   // 원인 확인용 원문 (개발자 도구 콘솔)
+  for (const [re, txt] of KO) if (re.test(m) || (code && re.test(code))) return txt;
   return m || '알 수 없는 오류가 발생했습니다.';
 }
 function need() {
