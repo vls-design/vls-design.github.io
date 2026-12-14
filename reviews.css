@@ -1,0 +1,126 @@
+/* VLS · 수강 후기 (js/vls-reviews.js) — 강좌 페이지 "배우는 것" 아래, 메뉴판 카드, 마이페이지 */
+.rv-stars{color:#f5a524;letter-spacing:1px;white-space:nowrap}
+.rv-stars .off{color:#d9dce4}
+.rv-sum{display:grid;grid-template-columns:260px 1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.rv-sum>div{padding:26px 28px;border-right:1px solid var(--line)}
+.rv-sum>div:last-child{border:0}
+.rv-big{font-size:48px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.rv-big small{font-size:17px;color:var(--muted);font-weight:600}
+.rv-sum .rv-stars{font-size:21px;margin:10px 0 6px;display:block}
+.rv-cnt{font-size:13px;color:var(--muted)}
+.rv-bar{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--ink-2);margin-bottom:9px}
+.rv-bar em{font-style:normal;width:26px}
+.rv-bar .t{flex:1;height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
+.rv-bar .t i{display:block;height:100%;background:#f5a524;border-radius:4px}
+.rv-bar b{width:38px;text-align:right;font-weight:600;color:var(--muted)}
+.rv-sub{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.rv-sub:last-of-type{border:0}
+.rv-kw{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.rv-kw span{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.rv-kw span i{font-style:normal;color:var(--ink-2);font-weight:500;margin-left:4px}
+.rv-few{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:22px 26px;font-size:13.5px;color:var(--ink-2);display:flex;align-items:center;gap:14px}
+.rv-few .rv-stars{font-size:18px}
+.rv-tool{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
+.rv-tool[hidden]{display:none}
+.rv-tool .chips{margin:0}
+.rv-chk{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px;cursor:pointer}
+.rv-chk input{width:16px;height:16px;accent-color:var(--accent)}
+.rv-list{display:grid;gap:12px}
+.rv-item{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px}
+.rv-item.hidden-rv{border-style:dashed;background:#fcfcfd}
+.rv-head{display:flex;align-items:center;gap:12px}
+.rv-av{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.rv-who{font-weight:700;font-size:14px}
+.rv-who small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+.rv-when{font-size:12px;color:var(--muted)}
+.rv-head .rv-stars{margin-left:auto;font-size:16px}
+.rv-mine{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);margin-left:6px}
+.rv-hid{font-size:12.5px;background:#fdf0f1;color:#a8323f;border-radius:8px;padding:8px 12px;margin-top:12px}
+.rv-body{font-size:14.5px;line-height:1.7;margin-top:14px;white-space:pre-wrap;word-break:break-word}
+.rv-sub3{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.rv-ph{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rv-ph a{width:96px;height:72px;border-radius:10px;background:var(--chip) center/cover no-repeat;display:block}
+.rv-item .pills{margin-top:12px}
+.rv-foot{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.rv-foot button{font-size:12.5px;color:var(--muted)}
+.rv-help{border:1px solid var(--line)!important;border-radius:999px;padding:5px 12px;color:var(--ink-2)!important;font-weight:600;background:#fff}
+.rv-help.on{border-color:var(--accent)!important;color:var(--accent)!important;background:var(--accent-soft)}
+.rv-foot .sp{margin-left:auto}
+.rv-reply{margin-top:14px;background:var(--bg);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);border-left:3px solid var(--accent);white-space:pre-wrap}
+.rv-reply b{color:var(--ink);font-size:13px;display:block;margin-bottom:4px;white-space:normal}
+.rv-reply b span{font-weight:500;color:var(--muted);margin-left:6px}
+.rv-reply .act{margin-top:8px;display:flex;gap:10px;white-space:normal}
+.rv-reply .act button{font-size:12px;color:var(--muted)}
+.rv-rform{margin-top:12px;display:grid;gap:8px}
+.rv-rform textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;resize:vertical}
+.rv-rform div{display:flex;gap:8px;justify-content:flex-end}
+.rv-more{text-align:center;margin-top:16px}
+.rv-empty{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:40px;text-align:center;color:var(--muted);font-size:14px}
+.rv-empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.rv-err{font-size:13px;color:#a8323f;background:#fdf0f1;border-radius:10px;padding:12px 14px}
+
+/* 쓰기 창 */
+.rv-modal{position:fixed;inset:0;background:rgba(20,26,46,.55);z-index:100;display:flex;justify-content:center;align-items:flex-start;padding:40px 16px;overflow-y:auto}
+.rv-modal[hidden]{display:none}
+.rv-dlg{width:100%;max-width:640px;background:#fff;border-radius:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.rv-dlg.sm{max-width:420px}
+.rv-dh{padding:22px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rv-dh h3{font-size:19px}
+.rv-dh p{font-size:13px;color:var(--muted);margin-top:4px}
+.rv-dh .x{font-size:24px;line-height:1;color:var(--muted)}
+.rv-db{padding:22px 26px}
+.rv-g{margin-bottom:22px}
+.rv-l{font-size:13.5px;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px}
+.rv-l span{font-weight:500;color:var(--muted);font-size:12.5px}
+.rv-l em{font-style:normal;color:#d64b4b;font-weight:600;font-size:12.5px}
+.rv-pick{display:inline-flex;gap:2px}
+.rv-pick button{font-size:38px;line-height:1;color:#d9dce4;padding:0 2px}
+.rv-pick button.on{color:#f5a524}
+.rv-pick.sm button{font-size:20px}
+.rv-pickrow{display:flex;align-items:center;gap:14px}
+.rv-pickrow b{font-size:15px;color:var(--accent)}
+.rv-subs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rv-subs>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink-2)}
+.rv-tags{display:flex;gap:8px;flex-wrap:wrap}
+.rv-tags button{font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2)}
+.rv-tags button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.rv-db textarea,.rv-db input[type=text],.rv-db select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+.rv-db textarea{min-height:130px;resize:vertical;line-height:1.7}
+.rv-db textarea:focus,.rv-db input:focus,.rv-db select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rv-c{text-align:right;font-size:12px;color:var(--muted);margin-top:6px}
+.rv-c.bad{color:#d64b4b}
+.rv-phs{display:flex;gap:10px;flex-wrap:wrap}
+.rv-phs .p{width:88px;height:88px;border-radius:10px;background:var(--chip) center/cover no-repeat;position:relative}
+.rv-phs .p button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(20,26,46,.7);color:#fff;font-size:13px;line-height:22px}
+.rv-phs label{width:88px;height:88px;border-radius:10px;border:1.5px dashed #c5c9d6;color:var(--muted);font-size:12px;display:grid;place-items:center;text-align:center;line-height:1.4;cursor:pointer}
+.rv-phs input{display:none}
+.rv-priv{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.rv-df{padding:16px 26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rv-df .note{font-size:12px;color:var(--muted);max-width:300px}
+.rv-df .btns{display:flex;gap:8px}
+.rv-msg{display:none;margin:0 26px 0;padding:10px 14px;border-radius:10px;font-size:13px;background:#fdf0f1;color:#a8323f}
+.rv-msg.show{display:block;margin-top:16px}
+.rv-msg.info{background:var(--accent-soft);color:#3a44b0}
+.rv-lock{text-align:center;padding:34px 26px}
+.rv-lock .ic{font-size:30px}
+.rv-lock h3{margin:8px 0 6px;font-size:18px}
+.rv-lock p{font-size:13.5px;color:var(--ink-2);margin-bottom:18px}
+.rv-reasons{display:grid;gap:8px}
+.rv-reasons label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer}
+.rv-lightbox{position:fixed;inset:0;background:rgba(10,12,20,.85);z-index:110;display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.rv-lightbox img{max-width:100%;max-height:90vh;border-radius:10px}
+
+/* 메뉴판 카드 평점 */
+.card .rv-rate{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+.card .rv-rate b{color:var(--ink)}
+
+@media (max-width:900px){
+  .rv-sum{grid-template-columns:1fr}
+  .rv-sum>div{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:560px){
+  .rv-subs{grid-template-columns:1fr}
+  .rv-item{padding:20px}
+  .rv-head{flex-wrap:wrap}
+  .rv-df{flex-direction:column;align-items:stretch}
+}

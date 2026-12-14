@@ -6,6 +6,7 @@
 <title>VLS · AI·공학·디자인 교육</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="vls.css">
+<link rel="stylesheet" href="reviews.css">
 </head>
 <body>
 
@@ -131,6 +132,7 @@
 <script type="module">
   // 승인된 강좌(DB)를 메뉴판 끝에 추가. 실패해도 기존 메뉴판은 그대로 유지.
   import { listCourses } from './js/vls-db.js';
+  import { decorateCards } from './js/vls-reviews.js';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CAT = { AI: ['ai', 'AI'], AIGC: ['aigc', 'AIGC'], DESIGN: ['design', 'Design'], CONTENT: ['content', 'Content'] };
   try {
@@ -152,6 +154,8 @@
   } catch (err) {
     console.warn(err);
   }
+  // 카드에 후기 평점 붙이기 (후기 기능: js/vls-reviews.js)
+  decorateCards(document.getElementById('courseGrid')).catch(e => console.warn(e));
 </script>
 <script type="module" src="js/vls-auth.js"></script>
 </body>

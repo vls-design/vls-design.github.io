@@ -271,3 +271,21 @@ Supabase  ── auth.users / profiles / course_registrations
 
 - `.claude/launch.json`의 `vls-site` 설정으로 저장소를 `http://localhost:8101`에서 띄웁니다.
 - Supabase 키가 있으므로 로컬에서도 실제 DB에 연결됩니다.
+
+---
+
+## 12. 교육 프로그램 후기 (2026-12-14 추가)
+
+- 디자인 시안: Miro 보드 REVIEW A~D (강좌 상세 후기, 쓰기 창, 카드 평점·내 후기, 규칙·데이터 설계)
+- 결정 사항: 로그인 회원 누구나 프로그램마다 1개 · 등록 즉시 공개(신고 후 관리자 숨김) · 사진 후기 포함(최대 3장)
+- 위치: 각 강좌 페이지 "배우는 것" 바로 아래 (`<section id="reviews" data-review-key="…">`)
+- 파일
+  - `js/vls-reviews.js` — 후기 화면·쓰기 창·신고·도움돼요·강사 답글, 메뉴판 카드 평점(`decorateCards`), 마이페이지용 `myReviews`/`deleteReview`
+  - `reviews.css` — 후기 스타일
+  - `e03-aigc.html`, `e04-ceramic.html`, `js/course-page.js`(DB 강좌), `index.html`, `mypage.html` 연결
+- DB (`schema.sql` 11절)
+  - 표: `review_programs`(정적 페이지 목록), `course_reviews`, `course_review_images`, `review_helpful`, `review_reports`, `review_replies`
+  - 공개 함수: `list_reviews`, `review_summary`, `review_stats` / 회원: `my_reviews`
+  - 관리자 보기: `course_reviews_overview`
+  - 저장소: `review-images` (비공개, `<후기 id>/파일`)
+  - 방문자는 표에 직접 접근하지 않고 공개 함수로만 읽습니다. 가린 이름만 내보냅니다.

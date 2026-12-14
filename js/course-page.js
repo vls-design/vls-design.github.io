@@ -2,6 +2,7 @@
 //   course.html?id=<등록 uuid>  → Supabase 에서 승인된 강좌를 불러와 표시
 //   course.html?preview=draft   → 강좌 등록 페이지의 임시저장본으로 미리보기 (DB 사용 안 함)
 import { configured, getCourse } from './vls-db.js';
+import { mountReviews } from './vls-reviews.js';
 
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
@@ -132,6 +133,7 @@ function render(m, { preview = false } = {}) {
   ${steps ? `<section><div class="sec-head"><h2>수업은 이렇게 진행됩니다</h2><p>총 ${total}분${typeSum ? ' · ' + esc(typeSum) : ''}</p></div>
     <div class="steps">${steps}</div></section>` : ''}
   ${learn ? `<section><div class="sec-head"><h2>배우는 것</h2><p>${esc(m.learnHead)}</p></div><div class="learn">${learn}</div></section>` : ''}
+  ${m.reviewKey ? `<section id="reviews" data-review-key="${esc(m.reviewKey)}"></section>` : ''}
   ${rel ? `<section><div class="sec-head"><h2>함께 담으면 좋은 강좌</h2><p>${esc(m.code)}과 이어 들으면 하루 일정이 완성됩니다.</p></div><div class="grid">${rel}</div></section>` : ''}
   ${bio}
   <section style="border-top:none;padding-top:8px">
@@ -141,6 +143,7 @@ function render(m, { preview = false } = {}) {
     </div>
   </section>`;
   app.setAttribute('aria-busy', 'false');
+  if (m.reviewKey) mountReviews(document.getElementById('reviews'), { title: `${m.code} ${m.title}` });
 }
 
 function showState(title, msg) {
@@ -165,10 +168,10 @@ async function main() {
   try {
     const c = await getCourse(id);
     if (!c) return showState('강좌를 찾을 수 없습니다', '승인 전이거나 비공개된 강좌입니다.');
-    render(toModel({
+    render({ ...toModel({
       code: c.course_code, cat: c.category, title: c.title, summary: c.summary, d: c.data || {},
       images: c.images || [], instructorName: c.instructor_name, instructorOrg: c.instructor_org,
-    }));
+    }), reviewKey: id.toLowerCase() });
   } catch (err) {
     console.error(err);
     showState('강좌를 불러오지 못했습니다', '잠시 후 다시 시도해 주세요.');
