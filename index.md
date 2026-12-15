@@ -72,4 +72,4 @@
 
 ---
 
-VLS Platform · 배움과 경험을 연결합니다. | 주관 · 동서대학교 컴퓨터공학과
+VLS Platform · 배움과 경험을 연결합니다. | VLS-Design
