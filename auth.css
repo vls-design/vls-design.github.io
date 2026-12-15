@@ -6,14 +6,14 @@
 .auth-side h1{font-size:40px}
 .auth-side .lead{max-width:440px}
 .perks{display:grid;gap:10px;margin-top:8px;max-width:440px}
-.perks li{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.perks li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .perks i{flex:none;width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px}
 .perks b{display:block;font-size:14px}
 .perks span{font-size:12.5px;color:var(--ink-2)}
 .side-note{margin-top:22px;font-size:12.5px;color:var(--muted)}
 .side-note a{color:var(--accent);font-weight:600}
 
-.auth-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 18px 40px -24px rgba(20,26,46,.22)}
+.auth-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 18px 40px -24px rgba(20,26,46,.22)}
 .auth-card .panel-top{margin-bottom:18px}
 .auth-card h2{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}
 .auth-card .sub{font-size:13px;color:var(--muted);margin-bottom:24px}
@@ -22,12 +22,12 @@
 .f label,.f .lbl{display:flex;align-items:baseline;gap:4px;font-size:13px;font-weight:700;margin-bottom:7px}
 .f label small,.f .lbl small{margin-left:auto;font-weight:500;color:var(--muted)}
 .f .req{color:var(--accent)}
-.f input[type=text],.f input[type=email],.f input[type=password],.f input[type=tel]{width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;outline:none;transition:.15s}
+.f input[type=text],.f input[type=email],.f input[type=password],.f input[type=tel]{width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card);outline:none;transition:.15s}
 .f input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.f input::placeholder{color:#b3b7c4}
+.f input::placeholder{color:var(--ph)}
 .f .hint{font-size:12px;color:var(--muted);margin-top:6px}
 .f .errmsg{display:none;font-size:12px;color:var(--err);margin-top:6px}
-.f.invalid input{border-color:var(--err);box-shadow:0 0 0 3px #fbe9eb}
+.f.invalid input{border-color:var(--err);box-shadow:0 0 0 3px var(--err-ring)}
 .f.invalid .errmsg{display:block}
 .f.invalid .hint{display:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -69,9 +69,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);margin:0;
 
 .msg{display:none;border-radius:10px;padding:11px 14px;font-size:13px;margin-bottom:16px;line-height:1.5}
 .msg.show{display:block}
-.msg.err{background:#fdf0f1;color:#a8323f;border:1px solid #f4d3d7}
-.msg.ok{background:var(--ok-bg);color:#16695b;border:1px solid #c5e6df}
-.msg.info{background:var(--accent-soft);color:#3a44b0;border:1px solid #d6daf7}
+.msg.err{background:var(--err-bg);color:var(--err-ink);border:1px solid var(--err-line)}
+.msg.ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
+.msg.info{background:var(--accent-soft);color:var(--info-ink);border:1px solid var(--info-line)}
 .msg button{color:inherit;font-weight:700;text-decoration:underline;padding:0}
 
 /* 완료 화면 */

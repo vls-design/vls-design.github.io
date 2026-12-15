@@ -1,0 +1,74 @@
+/* VLS — 밝게(white) / 어둡게(black) 테마
+   html[data-theme] 값은 js/vls-theme.js 가 <head> 에서 먼저 정합니다.
+   색은 모두 변수로 쓰고, 여기서 테마별 값만 바꿉니다.                      */
+
+/* ── 공통 보조 토큰 (밝게) ─────────────── */
+:root{
+  color-scheme:light;
+  --on-ink:#ffffff;          /* var(--ink) 배경 위 글자 */
+  --band:#141a2e;            /* 하단 띠 배경 (두 테마 모두 어두움) */
+  --glass:rgba(255,255,255,.92);
+  --subtle:#fafbfc;
+  --line-2:#cfd3dd;          /* hover 등 조금 진한 선 */
+  --ph:#b3b7c4;              /* placeholder */
+  --star-off:#d9dce4;
+  --accent-h:#3f4ac4;
+  --err-bg:#fdf0f1; --err-ink:#a8323f; --err-line:#f4d3d7; --err-ring:#fbe9eb;
+  --ok-ink:#16695b; --ok-line:#c5e6df;
+  --info-ink:#3a44b0; --info-line:#d6daf7;
+  --note-bg:#fff7e6; --note-ink:#8a5a00; --note-line:#f3dfb5;
+  --warn-ink:#7a4a26; --warn-line:#efd9c6;
+}
+
+/* ── 어둡게 (black) ────────────────────── */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#eef0f5;
+  --ink-2:#b4b9c7;
+  --muted:#868c9d;
+  --line:#2a2c33;
+  --bg:#000000;
+  --card:#111216;
+  --chip:#1c1d23;
+  --accent:#8c96ff;
+  --accent-soft:#1d2042;
+  --edu:#8c96ff; --edu-bg:#1d2042;
+  --her:#e3a57c; --her-bg:#2c2018;
+  --cam:#4fc6b0; --cam-bg:#10302a;
+  --ind:#a3b2d0; --ind-bg:#1d2331;
+  --com:#9aa0b1; --com-bg:#1c1d23;
+  --ok:#4fc6b0; --ok-bg:#10302a;
+  --err:#f07c89;
+  --warn:#e3a57c; --warn-bg:#2c2018;
+
+  --on-ink:#000000;
+  --band:#111216;
+  --glass:rgba(0,0,0,.85);
+  --subtle:#0b0c0f;
+  --line-2:#454852;
+  --ph:#5d6373;
+  --star-off:#3a3c45;
+  --accent-h:#a5adff;
+  --err-bg:#341519; --err-ink:#f6a1aa; --err-line:#5c262e; --err-ring:#3d1a1f;
+  --ok-ink:#7fdcc9; --ok-line:#1f4d45;
+  --info-ink:#b4bbff; --info-line:#30356b;
+  --note-bg:#2b2210; --note-ink:#f0c66e; --note-line:#59461a;
+  --warn-ink:#f0c29f; --warn-line:#5a3d26;
+}
+/* 밝은 그림 패널(일러스트) 안에서는 글자색을 밝은 테마 값으로 고정 */
+html[data-theme="dark"] .shot.light,
+html[data-theme="dark"] .c5{--ink:#141a2e;--ink-2:#4a5068;--muted:#8a90a3;--line:#e6e8ee;--on-ink:#fff}
+html[data-theme="dark"] .band{border:1px solid var(--line)}
+html[data-theme="dark"] img{filter:brightness(.92)}
+
+/* ── 토글 버튼 ─────────────────────────── */
+.theme-tg{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-size:16px;line-height:1;
+  cursor:pointer;transition:border-color .15s,color .15s;flex:none}
+.theme-tg:hover{border-color:var(--line-2);color:var(--ink)}
+.theme-tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-tg svg{width:17px;height:17px;display:block}
+.theme-tg .moon{display:block}
+.theme-tg .sun{display:none}
+html[data-theme="dark"] .theme-tg .moon{display:none}
+html[data-theme="dark"] .theme-tg .sun{display:block}

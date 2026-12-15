@@ -30,10 +30,12 @@
   .state{padding:120px 0;text-align:center;color:var(--muted)}
   .state h2{color:var(--ink);font-size:20px;margin-bottom:8px}
   .state .btn{margin-top:20px}
-  .notice{margin-top:20px;padding:10px 14px;border-radius:10px;background:#fff7e6;color:#8a5a00;font-size:12.5px;border:1px solid #f3dfb5}
-  .skel{background:linear-gradient(90deg,var(--chip),#fafbfc,var(--chip));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
+  .notice{margin-top:20px;padding:10px 14px;border-radius:10px;background:var(--note-bg);color:var(--note-ink);font-size:12.5px;border:1px solid var(--note-line)}
+  .skel{background:linear-gradient(90deg,var(--chip),var(--subtle),var(--chip));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
   @keyframes sk{to{background-position:-200% 0}}
 </style>
+<link rel="stylesheet" href="theme.css">
+<script src="js/vls-theme.js"></script>
 </head>
 <body>
 
