@@ -72,4 +72,4 @@
 
 ---
 
-VLS Platform · 배움과 경험을 연결합니다. | VLS-Design by Eileen & Lee
+VLS Platform · 배움과 경험을 연결합니다. | VLS-Design
